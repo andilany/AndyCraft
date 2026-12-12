@@ -4,31 +4,31 @@
 
 ## Project integration
 
-Cursor uses native **Project Rules**:
+AndyCraft writes native Cursor **Project Rules** to these files.
 
 ```text
-.cursor/rules/airules-*.mdc
+.cursor/rules/andycraft-*.mdc
 ```
 
 ```bash
-airules init --ide cursor
-airules sync
+andycraft init --ide cursor
+andycraft sync
 ```
 
-Every generated `.mdc` starts with YAML frontmatter; the ownership marker is placed after the closing `---` so Cursor can parse rule metadata correctly.
+Every `.mdc` starts with YAML frontmatter containing `alwaysApply: true`. The ownership marker follows the closing `---`. In [compact mode](../configuration.md), AndyCraft generates files for persistent rule groups. Retrieve other selected topics with `andycraft context`.
 
-`airules-999-project.mdc` is a generated projection of the user-owned `.ai-rules/project.md`.
+`andycraft-999-project.mdc` contains a copy of `.andycraft/project.md`. Edit the source and run `andycraft sync` after each change.
 
 ## Global bootstrap
 
-Airules does not manage global Cursor User Rules and no longer creates `~/.ai-rules/cursor-user-rules.txt`.
+AndyCraft configures Cursor rules at the project level only.
 
 ```bash
-airules bootstrap --ide cursor
+andycraft bootstrap --ide cursor
 ```
 
-fails with clear guidance to use project integration via `airules init --ide cursor`.
+This command fails and suggests running `andycraft init --ide cursor` to configure the project.
 
 ## Legacy migration
 
-During `sync`, an old `.cursor/rules/engineering.mdc` is deleted only if it contains the airules ownership marker. This is a temporary upgrade path for older projects; airules never creates new files with that legacy name.
+The `andycraft sync` command deletes a legacy `.cursor/rules/engineering.mdc` file only if it carries a recognized [ownership marker](../../MIGRATION.md) at the start or after the YAML frontmatter. AndyCraft never creates new files with that legacy name.

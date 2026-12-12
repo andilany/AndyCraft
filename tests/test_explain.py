@@ -1,8 +1,8 @@
 import shutil
 from pathlib import Path
 
-from ai_rules.explain import explain_project
-from ai_rules.sync import init_project
+from andycraft.explain import explain_project
+from andycraft.sync import init_project
 
 FIXTURE = Path(__file__).parent / "fixtures" / "projects" / "fastapi"
 

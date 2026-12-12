@@ -4,8 +4,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from ai_rules.cli import app
-from ai_rules.sync import init_project
+from andycraft.cli import app
+from andycraft.sync import init_project
 
 FIXTURE = Path(__file__).parent / "fixtures" / "projects" / "fastapi"
 runner = CliRunner()

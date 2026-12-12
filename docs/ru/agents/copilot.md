@@ -2,31 +2,23 @@
 
 **Русский** | [English](../../en/agents/copilot.md)
 
-## Project integration
-
-Repository-wide entrypoint:
-
-```text
-.github/copilot-instructions.md
-```
-
-Тематические canonical groups:
-
-```text
-.github/instructions/airules/*.instructions.md
-```
-
-Native files используют `applyTo: "**"`. Project-specific содержимое `.ai-rules/project.md` включается в managed repository instructions при `sync`.
+## Подключение проекта
 
 ```bash
-airules init --ide copilot
-airules sync
+andycraft init --ide copilot
+andycraft sync
 ```
 
-## Global bootstrap
+При синхронизации AndyCraft встраивает содержимое `.andycraft/project.md` в свой блок в `.github/copilot-instructions.md`. Редактируйте исходный файл и запускайте `andycraft sync`. Текст вне блока сохраняется.
+
+Файлы `.github/instructions/andycraft/*.instructions.md` начинаются с [заголовка YAML](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) с `applyTo: "**"`. В режиме `compact` в них попадают короткое ядро и модули из `always_modules`. Если часть правил доступна по запросу, ядро содержит подсказку к `andycraft context [MODULE]`. В режиме `full` файлы содержат все выбранные группы правил. Для старых проектов см. [порядок миграции](../../MIGRATION.md).
+
+Поддержка [инструкций для отдельных путей](https://docs.github.com/en/copilot/reference/custom-instructions-support) зависит от клиента. Даже с шаблоном `**` Copilot CLI подключает их при работе с подходящими файлами. В версиях CLI с командой [`copilot instruction list --json`](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) проверьте `sourcePath` и `applyTo`. Это подтверждает обнаружение файлов. Соблюдение требований проверяйте тестами.
+
+## Глобальные инструкции для Copilot CLI
 
 ```bash
-airules bootstrap --ide copilot
+andycraft bootstrap --ide copilot
 ```
 
-Target: `$COPILOT_HOME/copilot-instructions.md` или `~/.copilot/copilot-instructions.md`.
+Команда обновляет блок в `$COPILOT_HOME/copilot-instructions.md`. Путь по умолчанию — `~/.copilot/copilot-instructions.md`.

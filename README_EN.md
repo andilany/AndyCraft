@@ -1,93 +1,96 @@
-# ai-engineering-rules
+# AndyCraft
 
-[Русский](README.md) | **English**
+[Русский](README.md) | **English** · [MIT License](LICENSE)
 
-A versioned engineering rule pack for AI coding agents. `airules` detects the project stack, composes the relevant guidance from one canonical catalog, and generates native instructions only for the selected agents.
+**Intelligence meets craftsmanship.**
 
-Supported agents: **OpenAI Codex, Claude Code, Cursor, GitHub Copilot, and Gemini CLI**.
+AndyCraft is a local CLI in the AndyForge ecosystem for teams using multiple coding agents. Record project decisions once, inspect how much context each agent receives and catch changes to the sources of those decisions in CI.
+
+For example, a discount policy recorded in an architecture decision belongs in your project instructions. Database migration advice is useful when the schema changes. The default `compact` mode keeps specialist topics available on demand.
 
 ## Install
 
-Stable version:
+Open your project root in Bash on Linux or Git Bash on Windows. Both x64 and ARM64 are supported. For WSL, follow the Linux instructions.
 
 ```bash
-uv tool install "git+https://github.com/andilany/ai-engineering-rules.git@main"
+curl -fsSL https://andycraft.andyforge.com/install | bash
 ```
 
-Development version:
+The [installer](https://andycraft.andyforge.com/install) uses `uv` to install AndyCraft for your user account without `sudo`, downloading Python 3.13 if needed. In an interactive terminal it opens the menu in the current project. To install without opening the menu, use this command instead.
 
 ```bash
-uv tool install "git+https://github.com/andilany/ai-engineering-rules.git@dev"
+curl -fsSL https://andycraft.andyforge.com/install | bash -s -- --no-launch
 ```
 
-Upgrade:
+Run `andycraft` to open the menu again. If your current shell cannot find the command, [add its directory to PATH](docs/en/getting-started.md#the-andycraft-command-in-bash).
+
+### Install from source
+
+With Python 3.13+ and `uv`, you can install a local version from the root of a reviewed [AndyCraft checkout](https://github.com/andilany/AndyCraft).
 
 ```bash
-uv tool upgrade ai-engineering-rules
+uv tool install .
+andycraft version
 ```
+
+To try the CLI without installing it globally, run `uv run --locked andycraft --help`. Core features run locally without API keys, an AndyForge account or a background service.
+
+### Switching to AndyCraft
+
+Run `andycraft` in a project with `.ai-rules.toml`. The menu offers to preview the upgrade, keep the current layout or exit. Review the file list and confirm before anything moves. You can also use these commands.
+
+```bash
+andycraft migrate --dry-run
+andycraft migrate
+```
+
+Migration to `.andycraft.toml` keeps the agent selection, context mode and `project.md` content. Manifests without `context_mode` retain `full`. You can defer migration and keep using `andycraft sync` on the original paths. Update scripts to call `andycraft` in place of `airules`. See the [migration and recovery guide in Russian](docs/MIGRATION.md).
 
 ## Quick start
 
-From the project root:
+Open **the project you want to configure**. Run `andycraft --lang en` for English. The first interactive launch defaults to Russian. Use the arrow keys to navigate, Space to toggle choices, Enter to confirm and Esc to go back or cancel setup. **Project settings** lets you change agents, delivery mode, byte budget and pinned modules. See the [keyboard and command reference](docs/en/cli.md).
+
+To specify a profile and agents directly, run the following commands.
 
 ```bash
-airules init
+andycraft init --profile fastapi-backend --ide codex --ide claude --dry-run
+andycraft init --profile fastapi-backend --ide codex --ide claude
+andycraft facts
 ```
 
-In an interactive terminal, the wizard proposes detected stack defaults, lets you select only the rule families you need, and then selects AI-agent adapters separately.
-
-After setup, `airules` creates `.ai-rules/project.md` and prints a ready-to-use prompt for your AI coding agent. The agent should inspect the repository, ask you questions, and record only confirmed project-specific facts and decisions.
-
-After completing the file:
-
-```bash
-airules sync
-airules doctor
-```
-
-For CI and scripts:
-
-```bash
-airules init --no-interactive --profile fastapi-backend --ide cursor
-```
+1. Review the observed stack, verification settings and documentation. Choose `custom` at setup if none of the bundled profiles fit.
+2. Fill in `.andycraft/project.md` with component boundaries, business constraints, verification commands and actions that require approval. Remove the incomplete marker after reviewing the text.
+3. To track a decision, run `andycraft facts --source docs/adr/discounts.md` with the path to your own source. Paste the resulting comment on a separate line below the requirement. If the file changes, `doctor` will flag it for review.
+4. Run `andycraft sync` and inspect the diff. **Keep secrets out of instructions.** Even an ignored project file can be copied into tracked agent files.
 
 ## Main commands
 
-```bash
-airules detect       # show detected stack signals
-airules init         # attach rules to a project
-airules sync         # refresh generated rules and adapters
-airules doctor       # validate project state
-airules explain      # show effective rules and provenance
-airules add NAME     # add a profile or individual rule
-airules reconfigure  # rebuild project configuration
-airules uninstall    # safely remove airules-managed data
-```
+| Task | Command |
+|---|---|
+| Inspect persistent and on-demand rules and their origins | `andycraft explain` |
+| Check planned file sizes for each agent | `andycraft explain --json` |
+| List selected topics and read one | `andycraft context` · `andycraft context backend.fastapi` |
+| Search the catalog and add a topic | `andycraft catalog ml` · `andycraft add ml.evaluations` |
+| Preview changes or revise your selection | `andycraft sync --dry-run` · `andycraft reconfigure` |
+| Remove managed files and keep `project.md` | `andycraft uninstall` |
 
-`reconfigure` and `uninstall` preview destructive changes and require confirmation. `.ai-rules/project.md` is user-owned and is preserved by normal uninstall; remove it only with `airules uninstall --purge`.
+New projects start in `compact` mode. Choose `init --context full` to deliver every selected rule up front. At the top level of `.andycraft.toml`, `always_modules` pins selected topics and `max_context_bytes` sets a per-agent byte budget. See [configuration](docs/en/configuration.md).
 
-## Global Universal Core
+## CI checks
 
 ```bash
-airules bootstrap
+andycraft sync --check
+andycraft doctor --strict --json
 ```
 
-Global bootstrap is supported for Codex, Claude Code, GitHub Copilot, and Gemini CLI. Cursor uses project rules under `.cursor/rules/`; configure it with `airules init --ide cursor`.
+Both commands are read-only. The first detects drift from the planned output. The second checks project state, source references and context budgets. Keep existing code checks, business invariant tests and permissions in place. AndyCraft does not run discovered commands, install hooks or certify agent compliance.
 
-## Documentation
+## Agents and documentation
 
-- [Getting started](docs/en/getting-started.md)
-- [Project-specific instructions and AI onboarding](docs/en/project-instructions.md)
-- [CLI reference](docs/en/cli.md)
-- [Configuration and profiles](docs/en/configuration.md)
-- Integrations: [Codex](docs/en/agents/codex.md) · [Claude Code](docs/en/agents/claude.md) · [Cursor](docs/en/agents/cursor.md) · [GitHub Copilot](docs/en/agents/copilot.md) · [Gemini CLI](docs/en/agents/gemini.md)
+[Codex](docs/en/agents/codex.md), OpenCode, JetBrains Junie, Google Antigravity and Devin CLI share [AGENTS.md](docs/en/agents/shared.md). [Claude Code](docs/en/agents/claude.md), [Cursor](docs/en/agents/cursor.md), [GitHub Copilot](docs/en/agents/copilot.md) and [Gemini CLI](docs/en/agents/gemini.md) have dedicated formats. Global `bootstrap` is optional.
 
-Canonical rules live under `rules/`, profiles under `profiles/`. `.ai-rules/generated.md` is the generated snapshot, while `.ai-rules/project.md` belongs to the project and is never overwritten by `airules sync`.
+- [Getting started](docs/en/getting-started.md) · [Project instructions](docs/en/project-instructions.md) · [CLI reference](docs/en/cli.md)
+- Product notes in Russian — [Vision](docs/PRODUCT_VISION.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+- Research in Russian — [Baseline](docs/research/BASELINE_AUDIT.md) · [Agent capabilities](docs/research/HARNESSES.md) · [Alternatives](docs/research/COMPETITIVE_ANALYSIS.md) · [Model guidance](docs/research/MODEL_GUIDANCE_RESEARCH.md) · [A–D pilot](docs/EVALUATION.md)
 
-## What the CLI does not do
-
-`airules` does not modify application source code, architecture, package managers, dependencies, databases, or infrastructure, and it does not run Git commit/push/merge operations. It manages only AI guidance and its own adapter files.
-
-## License
-
-[MIT License](LICENSE).
+Local measurements cover file sizes. The impact on model performance, cost and time remains unmeasured.

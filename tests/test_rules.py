@@ -1,8 +1,8 @@
 import pytest
 
-from ai_rules.errors import ConfigurationError
-from ai_rules.models import RuleSeverity
-from ai_rules.rules import parse_rule
+from andycraft.errors import ConfigurationError
+from andycraft.models import RuleSeverity
+from andycraft.rules import parse_rule
 
 
 VALID = '''+++

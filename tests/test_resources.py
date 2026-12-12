@@ -1,4 +1,4 @@
-from ai_rules.rules import load_rules
+from andycraft.rules import load_rules
 
 
 def test_packaged_rules_are_discoverable() -> None:

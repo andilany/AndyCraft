@@ -5,9 +5,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from ai_rules.cli import app
-from ai_rules.manifest import load_manifest
-from ai_rules.project_instructions import PROJECT_INCOMPLETE_MARKER
+from andycraft.cli import app
+from andycraft.manifest import load_manifest
+from andycraft.project_instructions import PROJECT_INCOMPLETE_MARKER
 
 FIXTURE = Path(__file__).parent / "fixtures" / "projects" / "fastapi"
 runner = CliRunner()
@@ -32,9 +32,9 @@ def test_uninstall_requires_confirmation_and_cancel_keeps_project(
     result = runner.invoke(app, ["uninstall"], input="n\n")
 
     assert result.exit_code == 0
-    assert "airules will be removed" in result.stdout
+    assert "AndyCraft will be removed" in result.stdout
     assert "Cancelled. No changes were made." in result.stdout
-    assert (root / ".ai-rules.toml").exists()
+    assert (root / ".andycraft.toml").exists()
 
 
 def test_uninstall_confirmed_preserves_project_rules(tmp_path: Path, monkeypatch) -> None:
@@ -44,13 +44,13 @@ def test_uninstall_confirmed_preserves_project_rules(tmp_path: Path, monkeypatch
         app, ["init", "--profile", "fastapi-backend", "--ide", "cursor"]
     )
     assert init_result.exit_code == 0
-    project_rules = root / ".ai-rules" / "project.md"
+    project_rules = root / ".andycraft" / "project.md"
     project_rules.write_text("keep\n", encoding="utf-8")
 
     result = runner.invoke(app, ["uninstall"], input="y\n")
 
     assert result.exit_code == 0
-    assert not (root / ".ai-rules.toml").exists()
+    assert not (root / ".andycraft.toml").exists()
     assert project_rules.read_text(encoding="utf-8") == "keep\n"
 
 
@@ -66,7 +66,7 @@ def test_noninteractive_init_prints_ai_project_onboarding(tmp_path: Path, monkey
     assert "Project-specific instructions still need your input" in result.stdout
     assert "Suggested prompt" in result.stdout
     assert "Ask me focused questions" in result.stdout
-    project_rules = root / ".ai-rules" / "project.md"
+    project_rules = root / ".andycraft" / "project.md"
     assert PROJECT_INCOMPLETE_MARKER in project_rules.read_text(encoding="utf-8")
 
 
@@ -81,7 +81,7 @@ def test_interactive_init_builds_selective_custom_manifest(tmp_path: Path, monke
     )
 
     assert result.exit_code == 0, result.stdout
-    manifest = load_manifest(root / ".ai-rules.toml")
+    manifest = load_manifest(root / ".andycraft.toml")
     assert manifest.profile == "custom"
     assert manifest.ides == ["cursor"]
     assert manifest.backend == {"fastapi": True}
@@ -99,7 +99,7 @@ def test_reconfigure_warns_then_replaces_selection_after_second_confirmation(
         app, ["init", "--profile", "fastapi-backend", "--ide", "codex"]
     )
     assert init_result.exit_code == 0
-    project_rules = root / ".ai-rules" / "project.md"
+    project_rules = root / ".andycraft" / "project.md"
     project_rules.write_text("keep me\n", encoding="utf-8")
 
     result = runner.invoke(
@@ -109,8 +109,8 @@ def test_reconfigure_warns_then_replaces_selection_after_second_confirmation(
     )
 
     assert result.exit_code == 0, result.stdout
-    assert "Current airules configuration will be replaced" in result.stdout
-    manifest = load_manifest(root / ".ai-rules.toml")
+    assert "Current AndyCraft configuration will be replaced" in result.stdout
+    manifest = load_manifest(root / ".andycraft.toml")
     assert manifest.profile == "custom"
     assert manifest.ides == ["cursor"]
     assert manifest.backend == {}
@@ -118,4 +118,4 @@ def test_reconfigure_warns_then_replaces_selection_after_second_confirmation(
     assert project_rules.read_text(encoding="utf-8") == "keep me\n"
     assert "Project-specific instructions still need your input" not in result.stdout
     assert not (root / "AGENTS.md").exists()
-    assert (root / ".cursor" / "rules" / "airules-000-core.mdc").exists()
+    assert (root / ".cursor" / "rules" / "andycraft-000-core.mdc").exists()

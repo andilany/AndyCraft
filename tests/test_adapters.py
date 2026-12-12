@@ -1,6 +1,6 @@
-from ai_rules.adapters.claude import render_claude
-from ai_rules.adapters.codex import render_codex
-from ai_rules.adapters.gemini import render_gemini
+from andycraft.adapters.claude import render_claude
+from andycraft.adapters.codex import render_codex
+from andycraft.adapters.gemini import render_gemini
 
 
 def test_text_adapters_preserve_user_content() -> None:
@@ -8,11 +8,11 @@ def test_text_adapters_preserve_user_content() -> None:
     for render in (render_codex, render_claude, render_gemini):
         result = render(existing)
         assert "# User instructions\nKeep this.\n" in result
-        assert result.count("<!-- ai-engineering-rules:start -->") == 1
+        assert result.count("<!-- andycraft:start -->") == 1
 
 
 def _rule(rule_id: str, severity, body: str = "body"):
-    from ai_rules.models import RuleDocument
+    from andycraft.models import RuleDocument
 
     return RuleDocument(
         id=rule_id,
@@ -25,8 +25,8 @@ def _rule(rule_id: str, severity, body: str = "body"):
 
 
 def test_native_grouping_is_stable_and_omits_empty_groups() -> None:
-    from ai_rules.adapters.native import group_effective_rules
-    from ai_rules.models import EffectiveRules, RuleSeverity
+    from andycraft.adapters.native import group_effective_rules
+    from andycraft.models import EffectiveRules, RuleSeverity
 
     rules = (
         _rule("core.workflow", RuleSeverity.REQUIRED),
@@ -61,8 +61,8 @@ def test_native_grouping_is_stable_and_omits_empty_groups() -> None:
 
 
 def test_native_group_rendering_preserves_provenance_and_rule_order() -> None:
-    from ai_rules.adapters.native import group_effective_rules, render_group_markdown
-    from ai_rules.models import EffectiveRules, RuleSeverity
+    from andycraft.adapters.native import group_effective_rules, render_group_markdown
+    from andycraft.models import EffectiveRules, RuleSeverity
 
     rules = (
         _rule("core.workflow", RuleSeverity.REQUIRED, "# Workflow\nRequired body."),
@@ -86,7 +86,7 @@ def test_native_group_rendering_preserves_provenance_and_rule_order() -> None:
 
 
 def _effective_for_native_adapters():
-    from ai_rules.models import EffectiveRules, RuleSeverity
+    from andycraft.models import EffectiveRules, RuleSeverity
 
     rules = (
         _rule("core.workflow", RuleSeverity.REQUIRED, "# Workflow\nDo workflow."),
@@ -102,27 +102,27 @@ def _effective_for_native_adapters():
 
 
 def test_cursor_native_rules_embed_canonical_content_without_parent_references() -> None:
-    from ai_rules.adapters.cursor import render_cursor_native
+    from andycraft.adapters.cursor import render_cursor_native
 
     rendered = render_cursor_native(_effective_for_native_adapters(), "# Project\nKeep contract.\n")
 
     assert set(rendered) == {
-        "airules-000-core.mdc",
-        "airules-200-security-quality.mdc",
-        "airules-300-language-backend.mdc",
-        "airules-600-ml-infrastructure.mdc",
-        "airules-999-project.mdc",
+        "andycraft-000-core.mdc",
+        "andycraft-200-security-quality.mdc",
+        "andycraft-300-language-backend.mdc",
+        "andycraft-600-ml-infrastructure.mdc",
+        "andycraft-999-project.mdc",
     }
-    assert "alwaysApply: true" in rendered["airules-000-core.mdc"]
-    assert "# Workflow" in rendered["airules-000-core.mdc"]
-    assert "# Project\nKeep contract." in rendered["airules-999-project.mdc"]
+    assert "alwaysApply: true" in rendered["andycraft-000-core.mdc"]
+    assert "# Workflow" in rendered["andycraft-000-core.mdc"]
+    assert "# Project\nKeep contract." in rendered["andycraft-999-project.mdc"]
     assert "../../" not in "\n".join(rendered.values())
-    assert "@.ai-rules/generated.md" not in "\n".join(rendered.values())
-    assert all("ai-engineering-rules:owned" in content for content in rendered.values())
+    assert "@.andycraft/generated.md" not in "\n".join(rendered.values())
+    assert all("andycraft:owned" in content for content in rendered.values())
 
 
 def test_claude_native_rules_and_root_entrypoint_do_not_duplicate_generated_snapshot() -> None:
-    from ai_rules.adapters.claude import render_claude, render_claude_native
+    from andycraft.adapters.claude import render_claude, render_claude_native
 
     native = render_claude_native(_effective_for_native_adapters())
     root = render_claude("# User Claude\n")
@@ -133,14 +133,14 @@ def test_claude_native_rules_and_root_entrypoint_do_not_duplicate_generated_snap
         "300-language-backend.md",
         "600-ml-infrastructure.md",
     }
-    assert all("ai-engineering-rules:owned" in content for content in native.values())
-    assert "@.ai-rules/project.md" in root
+    assert all("andycraft:owned" in content for content in native.values())
+    assert "@.andycraft/project.md" in root
     assert "generated.md" not in root
     assert "# User Claude" in root
 
 
 def test_copilot_native_rules_use_official_repository_instruction_layout() -> None:
-    from ai_rules.adapters.copilot import render_copilot, render_copilot_native
+    from andycraft.adapters.copilot import render_copilot, render_copilot_native
 
     native = render_copilot_native(_effective_for_native_adapters())
     root = render_copilot("# User Copilot\n", "# Project\nProject rule.\n")
@@ -152,14 +152,14 @@ def test_copilot_native_rules_use_official_repository_instruction_layout() -> No
         "600-ml-infrastructure.instructions.md",
     }
     assert all('applyTo: "**"' in content for content in native.values())
-    assert all("ai-engineering-rules:owned" in content for content in native.values())
-    assert ".github/instructions/airules" in root
+    assert all("andycraft:owned" in content for content in native.values())
+    assert ".github/instructions/andycraft" in root
     assert "Project rule." in root
     assert "# User Copilot" in root
 
 
 def test_supported_ides_include_copilot() -> None:
-    from ai_rules.ides import SUPPORTED_IDES, normalize_ides
+    from andycraft.ides import SUPPORTED_IDES, normalize_ides
 
     assert "copilot" in SUPPORTED_IDES
     assert normalize_ides(("copilot",), default_all=False) == ("copilot",)

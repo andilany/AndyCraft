@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# AndyCraft installer for Linux and Git Bash on Windows. The last line starts the install.
+set -euo pipefail
+
+fail() { printf 'AndyCraft: %s\n' "$*" >&2; exit 1; }
+
+download() {
+    curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 3 --connect-timeout 20 \
+        --max-time 300 --output "$2" "$1"
+    local actual
+    actual=$(sha256sum < "$2")
+    [[ ${actual%% *} == "$3" ]] || fail "SHA-256 mismatch for ${2##*/}"
+}
+
+bootstrap_uv() {
+    local target checksum
+    case "$os:$arch" in
+        linux:x86_64)
+            target=uv-x86_64-unknown-linux-musl
+            checksum=1fd052f196108d87e61fc3d98fe06b4ec758c9a1eb1466a6fd1a436fe45885f2 ;;
+        linux:aarch64)
+            target=uv-aarch64-unknown-linux-musl
+            checksum=d70cdae687feb6aad9a09fe8d686df8c8efaf69a1007fa581379a2025adc10a5 ;;
+        windows:x86_64)
+            target=uv-x86_64-pc-windows-msvc
+            checksum=acfde570451cfdb8689fa159a138ee805ba4e241c466432750302c86254b0984 ;;
+        windows:aarch64)
+            target=uv-aarch64-pc-windows-msvc
+            checksum=a7427ea0440bb826b6716d1837ff3d173b8e7d496cb09ee8f456b4e023a2fdcd ;;
+        *) fail "Unsupported architecture: $arch" ;;
+    esac
+    local url="https://github.com/astral-sh/uv/releases/download/0.11.32/$target"
+    if [[ $os == windows ]]; then
+        download "$url.zip" "$tmp/uv.zip" "$checksum"
+        local tar_exe
+        tar_exe="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
+        (cd "$tmp" && "$tar_exe" -xf uv.zip uv.exe)
+        uv_bin="$tmp/uv.exe"
+    else
+        download "$url.tar.gz" "$tmp/uv.tar.gz" "$checksum"
+        tar -xzf "$tmp/uv.tar.gz" -C "$tmp" --strip-components=1 "$target/uv"
+        uv_bin="$tmp/uv"
+    fi
+}
+
+install_runtime() {
+    local uv_bin wheel
+    wheel=${wheel_path##*/}
+    printf 'AndyCraft · Downloading %s\n' "$wheel"
+    download "https://andycraft.andyforge.com$wheel_path" "$tmp/$wheel" "$digest"
+    uv_bin=$(type -P uv || true)
+    if [[ -z "$uv_bin" || $("$uv_bin" --version) != "uv 0.11.32"* ]]; then
+        printf 'AndyCraft · Downloading uv 0.11.32\n'
+        bootstrap_uv
+    fi
+    printf 'AndyCraft · Preparing Python 3.13 and locked dependencies\n'
+    (
+        cd "$tmp"
+        printf './%s --hash=sha256:%s\n' "$wheel" "$digest" > runtime.txt
+        cat >> runtime.txt <<'LOCK'
+@REQUIREMENTS@
+LOCK
+        "$uv_bin" --no-config --quiet venv --python 3.13 --allow-existing "$runtime"
+        "$uv_bin" --no-config --quiet pip install --python "$python" --require-hashes \
+            --only-binary=:all: -r runtime.txt
+    )
+    "$python" -I -m andycraft --version
+    touch "$runtime/.ready"
+}
+
+add_to_path() {
+    case ":$PATH:" in *":$bin:"*) return ;; esac
+    local login="$HOME/.bash_profile" file line
+    for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+        if [[ -e "$file" || -L "$file" ]]; then login=$file; break; fi
+    done
+    line='case ":$PATH:" in *":$HOME/'"$bin_rel"':"*) ;; *) export PATH="$HOME/'"$bin_rel"':$PATH" ;; esac # AndyCraft'
+    for file in "$HOME/.bashrc" "$login"; do
+        if [[ -L "$file" || ( -e "$file" && ( ! -f "$file" || ! -w "$file" ) ) ]]; then
+            printf 'AndyCraft · Skipping %s\n' "$file" >&2
+        elif [[ ! -f "$file" ]] || ! grep -Fxq "$line" "$file"; then
+            printf '\n%s\n' "$line" >> "$file"
+        fi
+    done
+    printf 'For this shell: export PATH="$HOME/%s:$PATH"\n' "$bin_rel"
+}
+
+cleanup() {
+    if [[ -n ${staged:-} ]]; then rm -f -- "$staged"; fi
+    if [[ -n ${tmp:-} ]]; then
+        rm -f -- "$tmp/"{uv,uv.exe,uv.zip,uv.tar.gz,runtime.txt} "$tmp/${wheel_path##*/}"
+        rmdir -- "$tmp"
+    fi
+}
+
+main() {
+    local launch=1 os arch bin_rel bin runtime python prev_mask
+    case "${1:-}" in
+        --no-launch) launch=0 ;;
+        -h|--help) printf 'Usage: bash install [--no-launch]\n'; return ;;
+        '') ;;
+        *) fail "Unknown option: $1" ;;
+    esac
+    (( $# <= 1 )) || fail "Usage: bash install [--no-launch]"
+    [[ ${HOME:-} == /* ]] || fail 'Set HOME to an absolute path'
+    case "$(uname -s)" in
+        Linux) os=linux; bin_rel=.local/bin; python=bin/python ;;
+        MINGW*|MSYS*) os=windows; bin_rel=bin; python=Scripts/python.exe ;;
+        *) fail 'Use Bash on Linux or Git Bash on Windows.' ;;
+    esac
+    arch=$(uname -m)
+    bin="$HOME/$bin_rel"
+    digest='@WHEEL_SHA256@'
+    wheel_path='@WHEEL_PATH@'
+    [[ $digest =~ ^[0-9a-f]{64}$ ]] || fail 'Use the built /install endpoint'
+    runtime="$HOME/.local/share/andycraft/$os-${digest:0:16}"
+    python="$runtime/$python"
+    local command_file="$bin/andycraft" marker='# AndyCraft managed launcher'
+    if [[ -L "$command_file" || ( -e "$command_file" && ! -f "$command_file" ) ]] ||
+        { [[ -f "$command_file" ]] && ! grep -Fxq "$marker" "$command_file"; }; then
+        fail "Existing launcher is not managed by AndyCraft: $command_file"
+    fi
+    prev_mask=$(umask)
+    umask 077
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/andycraft.XXXXXXXX")
+    trap cleanup EXIT
+    if [[ ! -f "$runtime/.ready" ]] || ! "$python" -I -m andycraft --version 2>/dev/null; then
+        install_runtime
+    fi
+    mkdir -p "$bin"
+    staged=$(mktemp "$bin/.andycraft.XXXXXXXX")
+    {
+        printf '#!/usr/bin/env bash\n%s\n' "$marker"
+        printf 'python="$HOME/%s"\n' "${python#"$HOME/"}"
+        cat <<'LAUNCHER'
+if [[ $python == *.exe && -t 0 && -t 1 && $(tty) == /dev/pty* ]] && command -v winpty >/dev/null; then
+    exec winpty -- "$python" -I -m andycraft "$@"
+fi
+exec "$python" -I -m andycraft "$@"
+LAUNCHER
+    } > "$staged"
+    chmod 755 "$staged"
+    mv -f -- "$staged" "$command_file"
+    staged=''
+    add_to_path
+    umask "$prev_mask"
+    printf '\nAndyCraft installed. Run:\n\n  andycraft\n\n'
+    if (( launch )) && [[ -t 1 ]] && { : </dev/tty; } 2>/dev/null; then
+        "$command_file" </dev/tty
+    fi
+}
+
+main "$@"

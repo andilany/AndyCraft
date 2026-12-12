@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from ai_rules.bootstrap import BOOTSTRAP_IDES, bootstrap
-from ai_rules.errors import ConfigurationError
+from andycraft.bootstrap import BOOTSTRAP_IDES, bootstrap
+from andycraft.errors import ConfigurationError
 
 
 def test_bootstrap_writes_only_supported_global_targets(tmp_path: Path) -> None:
@@ -16,10 +16,11 @@ def test_bootstrap_writes_only_supported_global_targets(tmp_path: Path) -> None:
     result = bootstrap(home, codex_home=codex_home, dry_run=False)
 
     assert "cursor" not in BOOTSTRAP_IDES
+    assert BOOTSTRAP_IDES == ("codex", "claude", "copilot", "gemini")
     assert (codex_home / "AGENTS.md").exists()
     assert (home / ".gemini" / "GEMINI.md").exists()
     assert "# My Claude rules\n" in claude.read_text(encoding="utf-8")
-    assert not (home / ".ai-rules" / "cursor-user-rules.txt").exists()
+    assert not (home / ".andycraft" / "cursor-user-rules.txt").exists()
     assert all("fastapi" not in write.content.lower() for write in result.writes)
 
 
@@ -39,15 +40,23 @@ def test_bootstrap_codex_only_writes_only_codex(tmp_path: Path) -> None:
     assert (codex_home / "AGENTS.md").exists()
     assert not (home / ".claude" / "CLAUDE.md").exists()
     assert not (home / ".gemini" / "GEMINI.md").exists()
-    assert not (home / ".ai-rules" / "cursor-user-rules.txt").exists()
+    assert not (home / ".andycraft" / "cursor-user-rules.txt").exists()
 
 
 def test_bootstrap_rejects_cursor_global_target(tmp_path: Path) -> None:
     home = tmp_path / "home"
 
-    with pytest.raises(ConfigurationError, match="airules init --ide cursor"):
+    with pytest.raises(ConfigurationError, match="andycraft init --ide cursor"):
         bootstrap(home, codex_home=None, dry_run=False, ides=("cursor",))
 
+    assert not home.exists()
+
+
+@pytest.mark.parametrize("ide", ["opencode", "junie", "antigravity", "devin"])
+def test_bootstrap_rejects_project_only_agents_before_any_writes(tmp_path: Path, ide: str) -> None:
+    home = tmp_path / "home"
+    with pytest.raises(ConfigurationError, match=f"andycraft init --ide {ide}"):
+        bootstrap(home, codex_home=None, dry_run=False, ides=("codex", ide))
     assert not home.exists()
 
 
@@ -56,11 +65,11 @@ def test_bootstrap_multiple_ides_only_writes_selected_targets(tmp_path: Path) ->
 
     bootstrap(home, codex_home=None, dry_run=False, ides=("claude", "gemini"))
 
-    assert (home / ".claude" / "rules" / "airules" / "000-core.md").exists()
+    assert (home / ".claude" / "rules" / "andycraft" / "000-core.md").exists()
     assert not (home / ".claude" / "CLAUDE.md").exists()
     assert (home / ".gemini" / "GEMINI.md").exists()
     assert not (home / ".codex" / "AGENTS.md").exists()
-    assert not (home / ".ai-rules" / "cursor-user-rules.txt").exists()
+    assert not (home / ".andycraft" / "cursor-user-rules.txt").exists()
 
 
 def test_bootstrap_claude_uses_native_user_rules_directory(tmp_path: Path) -> None:
@@ -68,7 +77,7 @@ def test_bootstrap_claude_uses_native_user_rules_directory(tmp_path: Path) -> No
 
     bootstrap(home, codex_home=None, copilot_home=None, dry_run=False, ides=("claude",))
 
-    native = home / ".claude" / "rules" / "airules" / "000-core.md"
+    native = home / ".claude" / "rules" / "andycraft" / "000-core.md"
     assert native.exists()
     assert "Universal AI Engineering Core" in native.read_text(encoding="utf-8")
     assert not (home / ".claude" / "CLAUDE.md").exists()
@@ -90,4 +99,4 @@ def test_bootstrap_copilot_uses_user_level_instructions_file(tmp_path: Path) -> 
     assert target.exists()
     assert "Universal AI Engineering Core" in target.read_text(encoding="utf-8")
     assert not (home / ".codex" / "AGENTS.md").exists()
-    assert not (home / ".ai-rules" / "cursor-user-rules.txt").exists()
+    assert not (home / ".andycraft" / "cursor-user-rules.txt").exists()

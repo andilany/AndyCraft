@@ -4,73 +4,90 @@
 
 ## Установка
 
+Откройте корень проекта, где будете использовать AndyCraft. Для Linux и WSL нужен Bash, для Windows — Git Bash. Поддерживаются x64 и ARM64.
+
 ```bash
-uv tool install "git+https://github.com/andilany/ai-engineering-rules.git@main"
+curl -fsSL https://andycraft.andyforge.com/install | bash
 ```
 
-Для development-ветки замените `@main` на `@dev`.
+Команда передаёт [скрипт установки](https://andycraft.andyforge.com/install) напрямую в Bash. Установщик использует `uv` и при необходимости загружает Python 3.13. Установка выполняется для текущего пользователя без `sudo`. Если доступен интерактивный терминал, меню откроется в текущем каталоге.
 
-Проверить установку:
+Чтобы установить утилиту без запуска меню, выберите этот вариант.
 
 ```bash
-airules version
+curl -fsSL https://andycraft.andyforge.com/install | bash -s -- --no-launch
+```
+
+### Команда andycraft в Bash
+
+Новые сеансы Bash получают путь к команде из файлов профиля. Установщик не может изменить окружение уже открытого окна. Если в нём команда `andycraft version` не находится, выполните строку для своей системы.
+
+| Система | Путь к команде | Для текущего окна Bash |
+| --- | --- | --- |
+| Linux и WSL | `$HOME/.local/bin/andycraft` | `export PATH="$HOME/.local/bin:$PATH"` |
+| Windows, Git Bash | `$HOME/bin/andycraft` | `export PATH="$HOME/bin:$PATH"` |
+
+### Установка из исходников
+
+При наличии Python 3.13+ и `uv` можно установить инструмент из локальной копии [AndyCraft](https://github.com/andilany/AndyCraft). Выполните команды из корня этой копии.
+
+```bash
+uv tool install .
+andycraft version
 ```
 
 ## Подключение проекта
 
-Перейдите в корень репозитория и запустите:
+Для повторного запуска или после установки без запуска меню выполните команду в корне своего проекта.
 
 ```bash
-airules init
+andycraft
 ```
 
-В интерактивном терминале wizard сначала показывает обнаруженные признаки стека, затем предлагает выбрать группы правил и AI-агентов. Detected значения являются defaults, а не обязательными решениями пользователя.
+При первом запуске меню откроется на русском. Язык можно сохранить через **Язык интерфейса / Language**. Для разового переключения на английский запустите `andycraft --lang en menu`. В [справочнике CLI](cli.md#меню-и-каталог) описаны клавиши и построчный ввод.
 
-Основные группы включают backend, frontend, ML/AI/GPU, data stores, messaging, infrastructure и authentication/security.
+Если в проекте уже есть `.ai-rules.toml`, меню предложит просмотреть [план переноса](../MIGRATION.md), продолжить со старыми путями или выйти. Файлы переносятся только после подтверждения. Повторный `init` не нужен.
 
-Для автоматизации можно отключить wizard:
+Для нового проекта выберите **Настроить проект** или запустите мастер напрямую через `andycraft init`. Проверьте предложенные группы правил, выберите хотя бы одного из [девяти агентов](configuration.md) и подтвердите план изменений.
+
+Для автоматизации отключите мастер и задайте профиль и агента явно.
 
 ```bash
-airules init --no-interactive --profile fastapi-backend --ide cursor
+andycraft init --no-interactive --profile fastapi-backend --ide cursor
 ```
 
-`--ide` можно повторять:
+По умолчанию `init` выбирает [компактный контекст](configuration.md). Для полной выдачи добавьте `--context full`. Повторите `--ide`, если используете несколько агентов.
 
 ```bash
-airules init --profile fastapi-backend --ide cursor --ide claude
+andycraft init --profile fastapi-backend --ide cursor --ide claude
 ```
 
-## Следующий обязательный шаг: project.md
+## Заполнение project.md
 
-После успешного `init` создаётся `.ai-rules/project.md` со статусом incomplete. CLI печатает prompt, который нужно передать вашему AI coding agent. Агент анализирует репозиторий, отделяет проверяемые факты от решений и задаёт вам вопросы по тому, что нельзя безопасно вывести из кода.
+При первом запуске `init` создаёт `.andycraft/project.md` с отметкой о незавершённой настройке. Передайте агенту запрос, который напечатает CLI. В меню можно просмотреть найденные факты и получить метку источника для подтверждённого требования.
 
-Подробнее: [Project-specific инструкции](project-instructions.md).
-
-Когда файл заполнен и marker incomplete удалён:
+Заполните [инструкции проекта](project-instructions.md), удалите отметку о незавершённой настройке и выполните обе команды.
 
 ```bash
-airules sync
-airules doctor
+andycraft sync
+andycraft doctor
 ```
 
-## Обновление правил
+## Выбор темы
 
-После обновления CLI или изменения `.ai-rules/project.md`:
+Откройте нужный модуль в меню или передайте его ID команде `andycraft context`. Список тем и причины их выбора доступны через CLI.
 
 ```bash
-airules sync
+andycraft context
+andycraft explain
 ```
 
-Проверить состояние без записи:
-
-```bash
-airules doctor
-```
+После обновления CLI или изменения `project.md` повторите синхронизацию и [проверки](cli.md).
 
 ## Глобальные правила
 
 ```bash
-airules bootstrap
+andycraft bootstrap
 ```
 
-Bootstrap создаёт Universal Core для Codex, Claude Code, GitHub Copilot и Gemini CLI. Cursor не имеет airules-managed global target и использует project rules: `airules init --ide cursor`.
+Эта необязательная команда устанавливает общие правила для Codex, Claude Code, GitHub Copilot и Gemini CLI. Для предварительного просмотра и подтверждения воспользуйтесь меню. Для Cursor и [четырёх агентов с общим AGENTS.md](agents/shared.md) используйте настройки проекта, например `andycraft init --ide cursor`.

@@ -1,4 +1,4 @@
-from ai_rules.models import DetectionConfidence, RuleSeverity
+from andycraft.models import DetectionConfidence, RuleSeverity
 
 
 def test_rule_severity_order_is_explicit() -> None:

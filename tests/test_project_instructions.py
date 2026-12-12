@@ -1,8 +1,11 @@
-from ai_rules.project_instructions import (
+from pathlib import Path
+
+from andycraft.project import ProjectPaths
+from andycraft.project_instructions import (
     PROJECT_INCOMPLETE_MARKER,
     PROJECT_INSTRUCTIONS_TEMPLATE,
-    PROJECT_ONBOARDING_PROMPT,
     is_project_incomplete,
+    project_onboarding_prompt,
 )
 
 
@@ -26,9 +29,14 @@ def test_project_incomplete_marker_is_the_status_contract() -> None:
     assert not is_project_incomplete("# Project\n\nConfirmed project rules.\n")
 
 
-def test_onboarding_prompt_requires_user_confirmation_and_no_invented_decisions() -> None:
-    assert "Ask me focused questions" in PROJECT_ONBOARDING_PROMPT
-    assert "Do not invent business requirements or architectural decisions" in PROJECT_ONBOARDING_PROMPT
-    assert "after I confirm" in PROJECT_ONBOARDING_PROMPT
-    assert "airules sync" in PROJECT_ONBOARDING_PROMPT
-    assert "airules doctor" in PROJECT_ONBOARDING_PROMPT
+def test_onboarding_prompt_requires_user_confirmation_and_no_invented_decisions(
+    tmp_path: Path,
+) -> None:
+    prompt = project_onboarding_prompt(ProjectPaths(tmp_path))
+    assert "Ask me focused questions" in prompt
+    assert "Do not invent business requirements or architectural decisions" in prompt
+    assert "after I confirm" in prompt
+    assert ".andycraft/project.md" in prompt
+    assert PROJECT_INCOMPLETE_MARKER in prompt
+    assert "andycraft sync" in prompt
+    assert "andycraft doctor" in prompt

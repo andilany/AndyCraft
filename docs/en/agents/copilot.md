@@ -4,29 +4,21 @@
 
 ## Project integration
 
-Repository-wide entrypoint:
-
-```text
-.github/copilot-instructions.md
+```bash
+andycraft init --ide copilot
+andycraft sync
 ```
 
-Thematic canonical groups:
+AndyCraft embeds `.andycraft/project.md` in its managed block in `.github/copilot-instructions.md`. Edit the source file and run `andycraft sync`. Text outside the block stays intact.
 
-```text
-.github/instructions/airules/*.instructions.md
-```
+Files in `.github/instructions/andycraft/*.instructions.md` start with [YAML frontmatter](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) setting `applyTo: "**"`. In `compact` mode they contain the short core and modules pinned in `always_modules`. If any rules are available on demand, the core includes a hint to run `andycraft context [MODULE]`. In `full` mode the files include all selected rule groups. See [migration](../../MIGRATION.md) for existing projects.
 
-Native files use `applyTo: "**"`. Project-specific content from `.ai-rules/project.md` is included in managed repository instructions during `sync`.
+[Path-specific instruction support](https://docs.github.com/en/copilot/reference/custom-instructions-support) varies by client. Even with `**`, Copilot CLI includes them when it works with matching files. On versions with [`copilot instruction list --json`](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference), check `sourcePath` and `applyTo`. The listing verifies discovery. Use tests to check compliance.
+
+## Global instructions for Copilot CLI
 
 ```bash
-airules init --ide copilot
-airules sync
+andycraft bootstrap --ide copilot
 ```
 
-## Global bootstrap
-
-```bash
-airules bootstrap --ide copilot
-```
-
-Target: `$COPILOT_HOME/copilot-instructions.md` or `~/.copilot/copilot-instructions.md`.
+The command updates a block in `$COPILOT_HOME/copilot-instructions.md`, which defaults to `~/.copilot/copilot-instructions.md`.

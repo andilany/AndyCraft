@@ -20,7 +20,12 @@ def read_version() -> str:
     project = data["project"]
     if project.get("license") != "MIT":
         fail('pyproject.toml must declare license = "MIT"')
-    if project.get("description") != "Reusable engineering rules for AI coding agents":
+    entry_point = project.get("scripts", {}).get("andycraft")
+    if project.get("name") != "andycraft" or entry_point != "andycraft.cli:app":
+        fail("package and console entry point must be andycraft")
+    if project.get("urls", {}).get("Repository") != "https://github.com/andilany/AndyCraft":
+        fail("project repository must point to andilany/AndyCraft")
+    if project.get("description") != "Local project context and verification for AI coding agents":
         fail("project description does not match the public release metadata")
     return str(project["version"])
 
@@ -58,14 +63,14 @@ def validate(tag: str | None, notes_output: Path | None = None) -> str:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     release_body = extract_changelog_section(changelog, version)
 
-    if notes_output is not None:
-        notes_output.parent.mkdir(parents=True, exist_ok=True)
-        notes_output.write_text(release_body, encoding="utf-8")
-
     for path in (ROOT / "README.md", ROOT / "README_EN.md"):
         lowered = path.read_text(encoding="utf-8").lower()
         if "mit license" not in lowered:
             fail(f"{path.name} must document the MIT License")
+
+    if notes_output is not None:
+        notes_output.parent.mkdir(parents=True, exist_ok=True)
+        notes_output.write_text(release_body, encoding="utf-8")
 
     return expected_tag
 
