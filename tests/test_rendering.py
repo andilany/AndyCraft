@@ -1,5 +1,5 @@
-from ai_rules.models import EffectiveRules, RuleDocument, RuleSeverity
-from ai_rules.rendering import render_generated_rules
+from andycraft.models import EffectiveRules, RuleDocument, RuleSeverity
+from andycraft.rendering import render_generated_rules
 
 
 def test_rendering_groups_rules_and_shows_provenance() -> None:

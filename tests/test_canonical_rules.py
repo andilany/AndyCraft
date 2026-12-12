@@ -1,10 +1,10 @@
 import pytest
 
-from ai_rules.errors import ConfigurationError
-from ai_rules.models import RuleSeverity
-from ai_rules.precedence import validate_catalog_integrity
-from ai_rules.profiles import load_profiles, resolve_profile
-from ai_rules.rules import load_rules
+from andycraft.errors import ConfigurationError
+from andycraft.models import RuleSeverity
+from andycraft.precedence import validate_catalog_integrity
+from andycraft.profiles import load_profiles, resolve_profile
+from andycraft.rules import load_rules
 
 
 def test_all_profile_modules_exist_and_core_is_present() -> None:

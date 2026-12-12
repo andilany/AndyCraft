@@ -4,6 +4,26 @@
 
 - No unreleased changes yet.
 
+## [0.4.0]
+
+- Start new CLI projects in `compact` mode. Keep specialist topics available through `andycraft context [MODULE]`, pin essential modules with `always_modules` or opt into `--context full`. Existing manifests without a mode retain full delivery.
+- Embed project instructions and the compact core in the shared `AGENTS.md` block. Review tracked files after syncing. Keep secrets out of `project.md`.
+- Use `andycraft facts` to inspect local evidence and `facts --source PATH` to track changes to reviewed sources. Discovered commands are never executed.
+- Inspect intended per-agent inputs with `explain --json`. Set `max_context_bytes` to make budget warnings actionable in CI with `doctor --strict`.
+- Detect conflicting selections, retained adapters outside the manifest and Codex overrides. Reject ambiguous layouts, nested block markers and hard-linked project inputs. Preserve snapshots without a manifest and files that only quote ownership markers.
+- Put Copilot YAML frontmatter before the ownership marker. Keep global bootstrap optional and remove overlapping workflow and scope reminders from the global core.
+- Add an offline evaluation pilot for two historical defects and an explicit results format. No model performance claims are made.
+
+- Renamed `ai-engineering-rules` to **AndyCraft**. Install the `andycraft` package and replace `airules` with `andycraft` in scripts.
+- New projects use `.andycraft.toml` and `.andycraft/`. Run `andycraft sync` in existing projects to refresh managed instructions while keeping their original paths and user-owned `project.md`.
+- Offer a reviewed migration for projects with `.ai-rules.toml`. Preview with `andycraft migrate --dry-run` and confirm with `andycraft migrate`. Refuse conflicting layouts and changed inputs.
+- Open `andycraft` for a Russian or English keyboard menu with context, agent, pin and budget settings. Use `--lang en` or `--lang ru` for one invocation. Plain terminals retain numbered prompts.
+- Search agents, profiles and rules with `andycraft catalog [QUERY]`. Use `--json` for scripts.
+- Select OpenCode, JetBrains Junie, Google Antigravity and Devin CLI alongside Codex. These agents share one managed block in `AGENTS.md`. Existing default selections are preserved.
+- Detect common AI and MCP SDKs in Python and JavaScript projects and add the `ai-app` profile for model integrations, tool permissions and evaluations.
+- Check generated files with `andycraft sync --check` and use `andycraft doctor --strict --json` to fail CI on warnings or errors.
+- Keep existing manifests on repeated initialization, respect nested project roots, validate configuration types and check all write and delete destinations before applying a plan.
+
 ## [0.3.2] — 2026-08-09
 
 - Added guided project-specific onboarding: new `.ai-rules/project.md` files start with an explicit incomplete marker and a structured template for project purpose, architecture, workflow, verification, business, operational, and approval constraints.

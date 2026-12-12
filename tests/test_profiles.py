@@ -1,8 +1,18 @@
 import pytest
 
-from ai_rules.errors import ConfigurationError
-from ai_rules.models import ProfileDefinition
-from ai_rules.profiles import resolve_profile
+from andycraft.errors import ConfigurationError
+from andycraft.models import ProfileDefinition
+from andycraft.profiles import load_profiles, resolve_profile
+
+
+def test_ai_app_is_a_language_neutral_extension_of_custom() -> None:
+    profiles = load_profiles()
+    assert resolve_profile("ai-app", profiles) == (
+        *resolve_profile("custom", profiles),
+        "ml.llm-integrations",
+        "ml.agent-tools",
+        "ml.evaluations",
+    )
 
 
 def test_resolve_profile_includes_parent_before_child_modules() -> None:

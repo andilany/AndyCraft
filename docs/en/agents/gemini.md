@@ -4,19 +4,19 @@
 
 ## Project integration
 
-When `gemini` is selected, airules manages the root `GEMINI.md` as a thin adapter to `.ai-rules/generated.md` and `.ai-rules/project.md`.
+For Gemini, AndyCraft adds imports for `@./.andycraft/generated.md` and `@./.andycraft/project.md` to the root `GEMINI.md`. The [context mode](../configuration.md) determines the snapshot contents. In `compact` mode, retrieve other selected topics with `andycraft context`.
 
 ```bash
-airules init --ide gemini
-airules sync
+andycraft init --ide gemini
+andycraft sync
 ```
 
-Existing user content is preserved; airules updates only its managed block.
+AndyCraft updates only its managed block and preserves all other text.
 
 ## Global bootstrap
 
 ```bash
-airules bootstrap --ide gemini
+andycraft bootstrap --ide gemini
 ```
 
 The Universal Core is written to `~/.gemini/GEMINI.md` as a managed block.

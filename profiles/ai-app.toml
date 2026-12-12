@@ -1,0 +1,4 @@
+name = "ai-app"
+description = "Language-neutral guidance for model integrations, agent tools and evaluations."
+extends = ["custom"]
+modules = ["ml.llm-integrations", "ml.agent-tools", "ml.evaluations"]

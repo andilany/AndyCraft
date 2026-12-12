@@ -4,25 +4,25 @@
 
 ## Project integration
 
-Canonical groups рендерятся в:
+AndyCraft записывает группы постоянных правил Claude в файлы проекта.
 
 ```text
-.claude/rules/airules/*.md
+.claude/rules/andycraft/*.md
 ```
 
-Корневой `CLAUDE.md` остаётся коротким managed entrypoint и подключает user-owned `.ai-rules/project.md`.
+Корневой `CLAUDE.md` импортирует `@.andycraft/project.md`. В [режиме `compact`](../configuration.md) тематические модули, которые не входят в постоянную часть, доступны через `andycraft context`. В режиме `full` правила всех выбранных модулей попадают в файлы групп.
 
 ```bash
-airules init --ide claude
-airules sync
+andycraft init --ide claude
+andycraft sync
 ```
 
-Airules удаляет stale native files только при наличии ownership marker и не трогает чужие Claude rules.
+AndyCraft удаляет устаревшие файлы только при наличии своей служебной метки. Другие правила Claude остаются без изменений.
 
 ## Global bootstrap
 
 ```bash
-airules bootstrap --ide claude
+andycraft bootstrap --ide claude
 ```
 
-Universal Core записывается в `~/.claude/rules/airules/000-core.md`.
+При первой настройке AndyCraft записывает Universal Core в `~/.claude/rules/andycraft/000-core.md`. Если прежняя версия уже создала `~/.claude/rules/airules/000-core.md` и в нём осталась метка владельца, AndyCraft обновит этот файл на месте.

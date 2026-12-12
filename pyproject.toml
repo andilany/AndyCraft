@@ -3,20 +3,24 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ai-engineering-rules"
-version = "0.3.2"
-description = "Reusable engineering rules for AI coding agents"
+name = "andycraft"
+version = "0.4.0"
+description = "Local project context and verification for AI coding agents"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
+  "prompt-toolkit>=3.0.48,<4",
   "tomlkit",
-  "typer",
+  "typer>=0.16,<1",
 ]
 
+[project.urls]
+Repository = "https://github.com/andilany/AndyCraft"
+
 [project.scripts]
-airules = "ai_rules.cli:app"
+andycraft = "andycraft.cli:app"
 
 [dependency-groups]
 dev = [
@@ -28,11 +32,11 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ai_rules"]
+packages = ["src/andycraft"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"rules" = "ai_rules/resources/rules"
-"profiles" = "ai_rules/resources/profiles"
+"rules" = "andycraft/resources/rules"
+"profiles" = "andycraft/resources/profiles"
 
 [tool.ruff]
 target-version = "py313"
@@ -45,11 +49,12 @@ ignore = ["S101"]
 [tool.mypy]
 python_version = "3.13"
 strict = true
-packages = ["ai_rules"]
+packages = ["andycraft"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.bandit]
 exclude_dirs = ["tests"]

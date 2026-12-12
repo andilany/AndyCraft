@@ -1,69 +1,129 @@
-# CLI reference
+# Справочник CLI
 
 **Русский** | [English](../en/cli.md)
 
-## Project commands
+## Команды проекта
 
 | Команда | Назначение |
 | --- | --- |
-| `airules version` | показать версию CLI |
-| `airules detect` | показать обнаруженные stack signals и suggested profiles |
-| `airules init` | подключить airules; в TTY открывает wizard |
-| `airules sync` | обновить generated snapshot и выбранные adapters |
-| `airules doctor` | проверить manifest, project onboarding и adapters без записи |
-| `airules explain` | показать effective modules/rules и provenance |
-| `airules add NAME` | добавить profile или canonical rule |
-| `airules reconfigure` | заново выбрать конфигурацию с preview и подтверждениями |
-| `airules uninstall` | удалить airules-managed project state после preview |
+| `andycraft` / `andycraft menu` | открыть меню проекта |
+| `andycraft catalog [ЗАПРОС]` | найти агентов, профили и правила по ID или описанию |
+| `andycraft version` / `andycraft --version` | показать версию CLI |
+| `andycraft detect` | показать признаки стека и предлагаемые профили |
+| `andycraft facts [--json]` | найти локальные сведения и их источники без запуска найденных команд |
+| `andycraft facts --source PATH` | вывести метку источника для [инструкций проекта](project-instructions.md) |
+| `andycraft init` | подключить AndyCraft в проекте. В терминале откроется мастер настройки |
+| `andycraft migrate [--dry-run] [--yes]` | перенести проект с `.ai-rules.toml` на [новые пути](../MIGRATION.md) |
+| `andycraft sync` | обновить снимок правил и файлы выбранных агентов |
+| `andycraft context [MODULE]` | показать выбранные темы или текст конкретного модуля |
+| `andycraft explain [--json]` | показать причины выбора, режим выдачи и объём контекста |
+| `andycraft doctor` | проверить настройки, источники, лимиты и файлы агентов без записи |
+| `andycraft add NAME` | добавить профиль или модуль каталога |
+| `andycraft reconfigure` | заново выбрать конфигурацию с просмотром изменений |
+| `andycraft uninstall` | просмотреть и удалить файлы и настройки AndyCraft в проекте |
+
+### Меню и каталог
+
+В интерактивном терминале `andycraft` и `andycraft menu` открывают меню. При первом запуске интерфейс русский. Только явный выбор через **Язык интерфейса / Language** сохраняет настройку в файле `language` в пользовательском каталоге AndyCraft, который определяет `typer.get_app_dir("andycraft")`. Для одного сеанса укажите язык **перед командой**, например `andycraft --lang en menu` или `andycraft --lang ru init`. Часть технических сообщений и названия модулей остаются на английском.
+
+| Действие | Клавиши |
+| --- | --- |
+| Перейти к пункту | ↑ и ↓, `k` и `j` или номер пункта |
+| Перейти к краю списка или на страницу | Home и End, Page Up и Page Down |
+| Открыть пункт или принять выбор | Enter |
+| Выбрать «Да» или «Нет» при подтверждении | `Y` / `Д` или `N` / `Н`, затем Enter |
+| Вернуться, отменить мастер или выйти из главного меню | Esc, ← или `q` |
+| Отметить пункт в списке с множественным выбором | Пробел |
+| Выбрать всё, снять отметки или вернуть предложенное | `A`, `N` или `F` соответственно |
+
+При перенаправленном вводе или выводе `andycraft` без команды печатает справку. Явный `andycraft menu` работает построчно, по умолчанию на английском. При `TERM=dumb` также используется построчный ввод. В меню введите номер пункта. Для возврата используйте `0` или `q`. В мастере разделяйте номера пробелами или запятыми, например `1,3-5`. Доступны `все` / `all` и `нет` / `none`. Пустой ответ сохраняет предложенный выбор.
+
+В подключённом проекте через меню можно найти профиль или правило, просмотреть отдельный модуль, проверить факты, получить метку источника и запрос для заполнения `project.md`. [Настройки проекта](configuration.md) позволяют изменить агентов и контекст без повторного прохождения мастера.
+
+```bash
+andycraft catalog
+andycraft catalog agent --json
+andycraft add ml.evaluations --dry-run
+andycraft add ai-app
+```
+
+`catalog --json` возвращает массив записей с полями `kind`, `id`, `description`. Поиск не зависит от регистра. Пустому результату соответствует `[]`.
 
 ### init
 
 ```bash
-airules init
-airules init --profile fastapi-backend --ide cursor
-airules init --no-interactive --profile fastapi-backend --ide cursor
-airules init --dry-run
+andycraft init
+andycraft init --profile fastapi-backend --ide cursor
+andycraft init --no-interactive --profile fastapi-backend --ide cursor --context full
+andycraft init --dry-run
 ```
 
-`--ide` repeatable. Явные `--profile`/`--ide` по умолчанию переводят `init` в non-interactive режим; `--interactive` можно использовать принудительно.
+По умолчанию действует `--context compact`. Для [полного набора](configuration.md) используйте `--context full`. Повторите `--ide` для нескольких агентов. Явные `--profile` или `--ide` отключают мастер по умолчанию. С `--interactive` профиль задаёт основу для дополнительных правил, а переданные агенты будут отмечены заранее. Повторный `init` при наличии манифеста завершается ошибкой. Для перенастройки используйте `reconfigure`.
 
 ### sync
 
 ```bash
-airules sync
-airules sync --ide claude
-airules sync --dry-run
+andycraft sync
+andycraft sync --ide claude
+andycraft sync --dry-run
 ```
 
-`sync --ide` является временным adapter override и не меняет persisted `ides` в `.ai-rules.toml`.
+`sync --ide` временно меняет набор агентов для одной синхронизации, сохраняя значение `ides` в манифесте. Если у агента вне сохранённого списка остались управляемые инструкции, `doctor` может вывести предупреждение `unselected_adapter`. Проверьте список или план `andycraft reconfigure --dry-run`.
+
+В проекте с `.ai-rules.toml` команда `sync` сохраняет старые пути. Для [переноса](../MIGRATION.md) сначала просмотрите `andycraft migrate --dry-run`, затем запустите `andycraft migrate` и подтвердите план. Флаг `--yes` пропускает подтверждение. Текстовые `sync` и `doctor` могут напомнить о переносе. Команды `sync --check` и `doctor --json` не задают вопросов.
+
+### Выбор темы и объём контекста
+
+```bash
+andycraft context
+andycraft context backend.fastapi
+andycraft explain --json
+```
+
+`context` показывает ID и названия выбранных модулей. Для чтения укажите точный ID из списка. Пример с `backend.fastapi` требует выбора этого модуля. Произвольные пути недопустимы. Команда не меняет конфигурацию.
+
+В JSON-отчёте `explain` поле `rules` содержит источник выбора (`source`), путь к правилу, признак закрепления (`pinned`) и режим выдачи (`persistent` или `on_demand`). Поле `agents` показывает проектируемые файлы, их размеры и сумму байтов UTF-8 по каждому агенту. Каждый путь учитывается один раз на агента, включая явно указанные ссылки и текст вне управляемого блока. Оценка `estimated_tokens` равна числу байтов, делённому на четыре с округлением вверх. Реальная загрузка, расход токенов за задачу и соблюдение инструкций здесь не измеряются.
+
+### Проверки в CI
+
+```bash
+andycraft sync --check
+andycraft doctor --strict --json
+```
+
+Обе команды работают без записи. `sync --check` возвращает код 1 при наличии изменений или ошибке, код 0 при актуальных файлах. Обычный `--dry-run` позволяет посмотреть план и при расхождениях завершается успешно.
+
+`doctor` возвращает 1 при ошибках, а с `--strict` также при предупреждениях. Отсутствующий, пустой или незавершённый `.andycraft/project.md` вызывает предупреждение. Флаг `--json` выводит массив записей с полями `level`, `code`, `message`. Используйте строгий режим в CI, чтобы заметить изменение связанного источника или превышение `max_context_bytes`. Проверки приложения запускайте отдельно.
+
+Из вложенной папки команды используют ближайший манифест или границу Git-репозитория. `init` всегда работает в текущей папке.
 
 ### reconfigure
 
-Команда показывает managed data, которые будут заменены, требует подтверждение, запускает новый wizard и перед применением запрашивает второе подтверждение. `.ai-rules/project.md` сохраняется.
+Перед заменой настроек команда показывает план. Она сохраняет `project.md`, `always_modules`, `max_context_bytes` и текущий `context_mode`, если не задан новый `--context`. Профиль, агентов, технологические настройки и остальные модули нужно выбрать заново. Для смены только режима используйте [настройки проекта](configuration.md).
 
 ```bash
-airules reconfigure
-airules reconfigure --dry-run
-airules reconfigure --yes
+andycraft reconfigure
+andycraft reconfigure --dry-run
+andycraft reconfigure --yes
 ```
 
 ### uninstall
 
 ```bash
-airules uninstall
-airules uninstall --dry-run
-airules uninstall --yes
-airules uninstall --purge
+andycraft uninstall
+andycraft uninstall --dry-run
+andycraft uninstall --yes
+andycraft uninstall --purge
 ```
 
-Обычный uninstall сохраняет user-owned `project.md`; `--purge` удаляет его явно.
+По умолчанию `project.md` сохраняется. Флаг `--purge` удаляет и этот файл.
 
-## Global bootstrap
+## Глобальные правила
 
 ```bash
-airules bootstrap
-airules bootstrap --ide codex --ide claude
-airules bootstrap --dry-run
+andycraft bootstrap
+andycraft bootstrap --ide codex --ide claude
+andycraft bootstrap --dry-run
 ```
 
-Поддерживаются Codex, Claude Code, GitHub Copilot и Gemini CLI. Явный `airules bootstrap --ide cursor` завершается ошибкой с подсказкой использовать `airules init --ide cursor`, потому что Cursor integration является project-level.
+Через меню можно просмотреть и подтвердить изменения в пользовательских файлах Codex, Claude Code, GitHub Copilot и Gemini CLI. При прямом запуске `bootstrap` для предварительного просмотра укажите `--dry-run`. Для Cursor доступна только настройка в проекте через `andycraft init --ide cursor`.

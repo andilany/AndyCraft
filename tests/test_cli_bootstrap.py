@@ -2,7 +2,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from ai_rules.cli import app
+from andycraft.cli import app
 
 runner = CliRunner()
 
@@ -26,7 +26,8 @@ def test_cli_bootstrap_cursor_explains_project_rules(tmp_path: Path, monkeypatch
     result = runner.invoke(app, ["bootstrap", "--ide", "cursor"])
 
     assert result.exit_code == 1
-    assert "airules init --ide cursor" in result.stdout
+    assert "andycraft init --ide cursor" in result.stderr
+    assert result.stdout == ""
     assert not home.exists()
 
 

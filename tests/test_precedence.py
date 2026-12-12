@@ -1,8 +1,8 @@
 import pytest
 
-from ai_rules.errors import ConfigurationError
-from ai_rules.models import ProfileDefinition, ProjectManifest, RuleDocument, RuleSeverity
-from ai_rules.precedence import compose_effective_rules
+from andycraft.errors import ConfigurationError
+from andycraft.models import ProfileDefinition, ProjectManifest, RuleDocument, RuleSeverity
+from andycraft.precedence import compose_effective_rules
 
 
 def rule(rule_id: str, severity: RuleSeverity) -> RuleDocument:

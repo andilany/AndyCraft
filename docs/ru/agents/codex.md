@@ -4,19 +4,19 @@
 
 ## Project integration
 
-При выборе `codex` airules управляет коротким `AGENTS.md` entrypoint в корне проекта. Он направляет Codex к `.ai-rules/generated.md` и `.ai-rules/project.md`, не дублируя весь rule-pack в корневом файле.
+Для Codex AndyCraft обновляет [общий блок `AGENTS.md`](shared.md). В режиме `compact` в нём находятся инструкции проекта и короткое ядро. Режим `full` сохраняет ссылки на снимок правил и проектный файл.
 
 ```bash
-airules init --ide codex
-airules sync
+andycraft init --ide codex
+andycraft sync
 ```
 
-Существующий пользовательский текст `AGENTS.md` сохраняется; airules изменяет только свой managed block.
+После правки `project.md` повторите `andycraft sync`. При наличии корневого `AGENTS.override.md` команда `andycraft doctor` предупредит, что Codex может пропустить `AGENTS.md`. Проверьте, какой файл нужен этому проекту.
 
 ## Global bootstrap
 
 ```bash
-airules bootstrap --ide codex
+andycraft bootstrap --ide codex
 ```
 
-Target: `$CODEX_HOME/AGENTS.md`, либо `~/.codex/AGENTS.md`, если переменная не задана.
+AndyCraft обновляет `$CODEX_HOME/AGENTS.md` или `~/.codex/AGENTS.md`, если переменная не задана.

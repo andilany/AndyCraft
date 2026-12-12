@@ -4,25 +4,25 @@
 
 ## Project integration
 
-Canonical groups are rendered to:
+AndyCraft writes persistent rule groups to the project’s Claude rules directory.
 
 ```text
-.claude/rules/airules/*.md
+.claude/rules/andycraft/*.md
 ```
 
-The root `CLAUDE.md` stays a short managed entrypoint and connects the user-owned `.ai-rules/project.md`.
+The root `CLAUDE.md` imports `@.andycraft/project.md`. In [compact mode](../configuration.md), use `andycraft context` for selected modules outside the persistent set. In `full` mode the group files contain all selected modules.
 
 ```bash
-airules init --ide claude
-airules sync
+andycraft init --ide claude
+andycraft sync
 ```
 
-Airules removes stale native files only when they carry its ownership marker and leaves unrelated Claude rules untouched.
+AndyCraft removes stale native files only when they carry its ownership marker and leaves unrelated Claude rules untouched.
 
 ## Global bootstrap
 
 ```bash
-airules bootstrap --ide claude
+andycraft bootstrap --ide claude
 ```
 
-The Universal Core is written to `~/.claude/rules/airules/000-core.md`.
+On first setup, AndyCraft writes the Universal Core to `~/.claude/rules/andycraft/000-core.md`. If an earlier version created `~/.claude/rules/airules/000-core.md` and the file still has its ownership marker, AndyCraft updates it in place.

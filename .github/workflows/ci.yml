@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - run: uv sync --locked --group dev
+      - run: uv audit --locked
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+      - run: uv run --locked python scripts/check_release.py
+      - run: uv run --locked ruff check src scripts/check_release.py scripts/smoke_wheel.py scripts/build_installer.py
+      - run: uv run --locked mypy src/andycraft
+      - run: uv run --locked bandit -q -r src
+      - run: uv run --locked pytest -q
+      - run: uv run --locked python -m compileall -q src
+      - run: uv build
+      - name: Test packaged CLI outside the checkout
+        shell: bash
+        run: uv run --isolated --no-project --with dist/*.whl python scripts/smoke_wheel.py
+      - name: Test Bash installer and download Worker
+        if: matrix.python == '3.13'
+        shell: bash
+        run: |
+          uv export --locked --no-dev --no-emit-project --no-annotate --no-header > dist/runtime.txt
+          uv run --locked python scripts/build_installer.py
+          node --test delivery/worker.test.mjs
+          bash delivery/smoke.sh dist
