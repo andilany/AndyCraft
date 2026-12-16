@@ -1,0 +1,4 @@
+name = "backend"
+description = "API contracts and idempotency without a framework or database preference."
+extends = ["custom"]
+modules = ["backend.api-design", "architecture.idempotency"]

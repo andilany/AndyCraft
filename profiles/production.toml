@@ -1,0 +1,4 @@
+name = "production"
+description = "Operational checks, safe retries and idempotent changes."
+extends = ["devops"]
+modules = ["architecture.idempotency", "architecture.retry-backoff"]

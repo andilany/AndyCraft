@@ -3,6 +3,24 @@ id = "ml.evaluations"
 title = "AI Evaluations"
 severity = "conditional"
 scopes = ["ml"]
+version = "1.0.0"
+description = "Compare model and prompt changes on versioned cases with consistent checks for outcomes, costs and side effects."
+rationale = "An improved final response can conceal a permission violation, a slower tool call or a regression on a different case."
+category = "testing"
+tags = ["evaluations", "ml"]
+sources = ["https://github.com/andilany/AndyCraft/blob/47d54e84e812fc933befa991a85a22bfd2f256a0/rules/ml/evaluations.md"]
+source_type = "project"
+evidence_level = "project_policy"
+supported_harnesses = ["*"]
+supported_models = ["*"]
+activation = "selected"
+conflicts = []
+dependencies = []
+supersedes = []
+native_behavior = []
+status = "active"
+last_verified_at = "2026-12-12"
+review_after = "2027-06-12"
 +++
 # AI Evaluations
 

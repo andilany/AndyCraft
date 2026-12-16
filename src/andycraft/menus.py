@@ -6,7 +6,7 @@ import typer
 
 from andycraft.bootstrap import BOOTSTRAP_IDES
 from andycraft.errors import AndyCraftError
-from andycraft.explain import project_selection
+from andycraft.explain import context_topics
 from andycraft.ides import normalize_ides
 from andycraft.manifest import load_manifest
 from andycraft.models import ContextMode, ProjectManifest
@@ -103,8 +103,7 @@ def choose_language() -> None:
 
 
 def choose_context(paths: ProjectPaths) -> str:
-    _, effective = project_selection(paths)
-    topics = {rule.id: rule.title for rule in (*effective.rules, *effective.on_demand)}
+    topics = context_topics(paths)
     return select(
         tr("Активные модули", "Selected modules"), {key: key for key in topics}, details=topics
     )

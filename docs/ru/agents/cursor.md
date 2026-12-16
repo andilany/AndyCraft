@@ -19,6 +19,8 @@ andycraft sync
 
 `andycraft-999-project.mdc` содержит копию `.andycraft/project.md`. Правьте исходный файл и выполняйте `andycraft sync` после изменений.
 
+Если в `compact` одновременно формируется [общий файл](shared.md), AndyCraft создаёт один `andycraft-000-core.mdc` с указанием на `AGENTS.md`. Проверьте, что клиент видит общий файл.
+
 ## Global bootstrap
 
 AndyCraft настраивает правила Cursor только на уровне проекта.

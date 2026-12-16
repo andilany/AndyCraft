@@ -1,0 +1,148 @@
+{
+  "command": [
+    "codex",
+    "app-server",
+    "--stdio",
+    "-c",
+    "web_search=\"disabled\"",
+    "-c",
+    "analytics.enabled=false",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "model_provider=\"openai\"",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "-c",
+    "sandbox_mode=\"read-only\"",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--disable",
+    "hooks",
+    "--disable",
+    "apps",
+    "--disable",
+    "plugins",
+    "--disable",
+    "memories",
+    "--disable",
+    "multi_agent",
+    "--disable",
+    "multi_agent_v2",
+    "--disable",
+    "remote_plugin",
+    "--disable",
+    "skill_mcp_dependency_install",
+    "--disable",
+    "shell_snapshot",
+    "--enable",
+    "skip_host_skill_discovery"
+  ],
+  "additional_flags_per_configured_server": [
+    "-c",
+    "mcp_servers.<name>.enabled=false"
+  ],
+  "initialize": {
+    "clientInfo": {
+      "name": "ac_eval",
+      "title": "AndyCraft local evaluation",
+      "version": "0.4.0"
+    },
+    "capabilities": {
+      "experimentalApi": true
+    }
+  },
+  "thread/start": {
+    "ephemeral": true,
+    "cwd": "<empty per-trial directory with task.py and test_task.py>",
+    "approvalPolicy": "never",
+    "sandbox": "read-only",
+    "modelProvider": "openai",
+    "model": "gpt-6.3-astra",
+    "allowProviderModelFallback": false,
+    "environments": [],
+    "dynamicTools": [
+      {
+        "type": "function",
+        "name": "read_workspace",
+        "description": "Read task.py and test_task.py, the two files in the isolated working directory.",
+        "deferLoading": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "write_task",
+        "description": "Replace the full contents of task.py with Python source code.",
+        "deferLoading": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "run_pytest",
+        "description": "Run python -m pytest -q in the isolated working directory and return exit code and output.",
+        "deferLoading": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "run_python",
+        "description": "Run a Python snippet in the isolated working directory using python - and return exit code and output.",
+        "deferLoading": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "useSearchMcp": false,
+    "config": {
+      "model_reasoning_effort": "low",
+      "web_search": "disabled"
+    },
+    "developerInstructions": "<instructions/{arm}.md, omit field for A>"
+  },
+  "turn/start": {
+    "threadId": "<thread.id>",
+    "effort": "low",
+    "input": [
+      {
+        "type": "text",
+        "text": "<prompt.txt, then followup.txt in judgment only>",
+        "text_elements": []
+      }
+    ]
+  }
+}

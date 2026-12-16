@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from andycraft import menus
 from andycraft.cli import app
 from andycraft.manifest import load_manifest
 from andycraft.project import ProjectPaths
@@ -64,6 +65,57 @@ def test_cli_default_is_compact_and_specialists_are_retrievable(project: Project
     assert rules["backend.fastapi"]["path"] == "rules/backend/fastapi.md"
     assert report["agents"]["codex"]["estimated_tokens"] > 0
     assert "backend.fastapi" in run("explain")
+
+
+def test_explain_compares_persistent_bullets_only_on_request(
+    project: ProjectPaths, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    reference = tmp_path_factory.mktemp("shared") / "personal.md"
+    line = "- Report skipped or unavailable verification explicitly."
+    fastapi = run("context", "backend.fastapi")
+    specialist = next(s for s in fastapi.splitlines() if s.startswith("- "))
+    raw = f"# Private note\r\n{line}\r\n{line}\r\n{specialist}\r\n".encode()
+    reference.write_bytes(raw)
+    original = json.loads(run("explain", "--json"))
+    assert "instruction_overlap" not in original
+    before = project.codex.read_bytes()
+    result = run("explain", "--compare-instructions", str(reference), "--json")
+    assert "Private note" not in result and str(reference) not in result
+    report = json.loads(result)
+    overlap = report.pop("instruction_overlap")
+    total = overlap.pop("total_bullets")
+    assert total > 1
+    assert overlap == {
+        "matched_bullets": 1,
+        "matched_bytes": len(line.encode()),
+        "rules": {"core.verification": 1},
+    }
+    assert report == original
+    text = run("explain", "--compare-instructions", str(reference))
+    assert "core.verification" in text and f"1 of {total}" in text
+    assert "Private note" not in text and line not in text
+    assert project.codex.read_bytes() == before and reference.read_bytes() == raw
+    reference.write_text(line.replace("Report", "Never report"), encoding="utf-8")
+    result = run("explain", "--compare-instructions", str(reference), "--json")
+    assert json.loads(result)["instruction_overlap"]["matched_bytes"] == 0
+    reference.write_bytes(project.generated.read_bytes())
+    result = run("explain", "--compare-instructions", str(reference), "--json")
+    assert json.loads(result)["instruction_overlap"]["matched_bullets"] == total
+
+
+@pytest.mark.parametrize("data", [b"private\x00", b"private" * 40000, b"private\xff"])
+def test_explain_rejects_bad_reference_without_echoing_it(project: ProjectPaths, data: bytes):
+    ref = project.root / "private.md"
+    ref.write_bytes(data)
+    result = run("explain", "--compare-instructions", ref.name, "--json", code=1)
+    assert "error" in json.loads(result) and "private" not in result
+
+
+def test_explain_rejects_linked_reference(project: ProjectPaths) -> None:
+    alias = project.root / "copy.md"
+    alias.hardlink_to(project.codex)
+    result = run("explain", "--compare-instructions", alias.name, "--json", code=1)
+    assert "error" in json.loads(result)
 
 
 def test_full_mode_and_pin_preserve_project_text(project: ProjectPaths) -> None:
@@ -153,6 +205,49 @@ def test_project_exclusions_are_respected_and_conflicts_are_visible(project: Pro
     (project.root / "AGENTS.override.md").write_text("Local.\n", encoding="utf-8")
     codes = {f["code"] for f in json.loads(run("doctor", "--json"))}
     assert {"module_conflict", "codex_adapter_shadowed"} <= codes
+
+
+def test_menu_does_not_offer_unsynced_modules(
+    project: ProjectPaths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project.manifest.write_text(
+        'include_modules = ["frontend.accessibility"]\n' + project.manifest.read_text("utf-8"),
+        encoding="utf-8",
+    )
+    shown = {}
+
+    def capture(title, actions, *, details):
+        shown.update(details)
+        return "q"
+
+    monkeypatch.setattr(menus, "select", capture)
+    assert menus.choose_context(project) == "q"
+    assert "frontend.accessibility" not in run("context")
+    run("context", "frontend.accessibility", code=1)
+    assert "frontend.accessibility" not in shown
+    assert "backend.fastapi" in shown
+    run("sync")
+    menus.choose_context(project)
+    assert "frontend.accessibility" in shown
+    assert "frontend.accessibility" in run("context", "frontend.accessibility")
+
+
+def test_context_list_excludes_drifted_content_until_sync(project: ProjectPaths) -> None:
+    run("rules", "enable", "behavior.progress-updates")
+    assert "behavior.progress-updates" in run("context")
+    project.manifest.write_text(
+        "progress_seconds = 125\n" + project.manifest.read_text("utf-8"), encoding="utf-8"
+    )
+    before = project.lock.read_bytes()
+    rejected = runner.invoke(app, ["context", "behavior.progress-updates"])
+    assert rejected.exit_code == 1 and "diff" in rejected.output
+    listing = run("context")
+    assert "behavior.progress-updates" not in listing
+    assert "backend.fastapi" in listing
+    assert project.lock.read_bytes() == before
+    run("sync")
+    assert "behavior.progress-updates" in run("context")
+    assert "125 seconds" in run("context", "behavior.progress-updates")
 
 
 def test_explicit_full_mode_and_shared_ide_budget(tmp_path: Path, monkeypatch) -> None:

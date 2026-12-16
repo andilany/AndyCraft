@@ -137,3 +137,158 @@ def test_malformed_or_oversized_manifest_is_ignored(
     (tmp_path / "pyproject.toml").write_bytes(python)
     (tmp_path / "package.json").write_bytes(javascript)
     assert {item.key for item in detect_project(tmp_path)} == {"python"}
+
+
+def test_project_profile_uses_evidence_without_echoing_file_contents(tmp_path: Path) -> None:
+    from andycraft.detection import build_project_profile
+
+    for folder in ("apps/site", "services/private-value", ".github/workflows", ".cursor/rules"):
+        (tmp_path / folder).mkdir(parents=True)
+    for path, content in (
+        ("apps/site/package.json", '{"dependencies":{"vue":"*"},"devDependencies":{"vitest":"*"}}'),
+        ("services/private-value/requirements.txt", "fastapi\npytest\npymongo\n"),
+        ("services/private-value/AGENTS.md", "private-value"),
+        (".github/workflows/check.yml", "private-value"),
+        (".cursor/rules/site.mdc", "private-value"),
+        ("CLAUDE.md", "private-value"),
+        ("pnpm-workspace.yaml", "private-value"),
+    ):
+        (tmp_path / path).write_text(content, encoding="utf-8")
+    profile = build_project_profile(
+        tmp_path, harnesses=("codex", "gemini", "codex"), models=("some-model-v1",)
+    )
+    assert profile.harnesses == ("codex", "gemini")
+    assert profile.models == ("some-model-v1",)
+    assert profile.primary == "fullstack"
+    assert "private-value" not in repr(profile)
+    items = {d.key: d for d in profile.detections}
+    assert {
+        "vue",
+        "vitest",
+        "python",
+        "fastapi",
+        "pytest",
+        "mongodb",
+        "ci-cd",
+        "layout.apps",
+        "layout.services",
+        "workspace",
+        "instructions.agents",
+        "instructions.cursor",
+        "instructions.claude",
+    } <= items.keys()
+    assert items["fastapi"].evidence == ("services/*/requirements.txt dependency: fastapi",)
+    assert items["instructions.agents"].confidence is DetectionConfidence.DETECTED
+    assert not {"microservices", "production", "security-sensitive"} & items.keys()
+    assert build_project_profile(tmp_path).harnesses == ()
+    assert build_project_profile(tmp_path).models == ()
+
+
+def test_detection_ignores_linked_workspaces_and_instruction_paths(tmp_path: Path) -> None:
+    root = tmp_path / "project"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "requirements.txt").write_text("django", encoding="utf-8")
+    (outside / "rules").mkdir()
+    (outside / "rules" / "outside.mdc").touch()
+    (root / "backend").symlink_to(outside, target_is_directory=True)
+    (root / ".cursor").symlink_to(outside, target_is_directory=True)
+    (root / "requirements.txt").hardlink_to(outside / "requirements.txt")
+    assert not {"django", "instructions.cursor", "layout.backend"} & {
+        d.key for d in detect_project(root)
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "profile", "keys"),
+    [
+        (
+            "package.json",
+            '{"dependencies":{"express":"*","pg":"*"}}',
+            "backend",
+            {"express", "postgresql"},
+        ),
+        (
+            "package.json",
+            '{"dependencies":{"react":"*","jest":"*"}}',
+            "frontend",
+            {"react", "jest"},
+        ),
+        ("go.mod", "module example", "", {"go"}),
+        (".gitlab-ci.yml", "", "devops", {"ci-cd"}),
+        ("Cargo.toml", "", "", {"rust"}),
+    ],
+)
+def test_portable_stack_suggestions(
+    tmp_path: Path, name: str, text: str, profile: str, keys: set[str]
+) -> None:
+    (tmp_path / name).write_text(text, encoding="utf-8")
+    detected_stack = detect_project(tmp_path)
+    assert keys <= {d.key for d in detected_stack}
+    assert suggest_profile(detected_stack) == profile
+
+
+def test_init_does_not_render_untrusted_signals_or_guess_a_gpu(tmp_path: Path) -> None:
+    payload = "UNTRUSTED_OUTPUT"
+    (tmp_path / "package.json").write_text(
+        json.dumps({"dependencies": {"react": payload}, "scripts": {"test": payload}}),
+        encoding="utf-8",
+    )
+    (tmp_path / "requirements.txt").write_text(f"fastapi @ {payload}\n", encoding="utf-8")
+    (tmp_path / "Dockerfile").write_text(f"# Example only, CUDA {payload}\n", encoding="utf-8")
+    (tmp_path / "Jenkinsfile").write_text(payload, encoding="utf-8")
+    result = init_project(tmp_path, profile=None, dry_run=True, ides=("codex",))
+    assert result.selected_profiles == ("fullstack",)
+    assert payload not in repr(result)
+    assert not (tmp_path / ".andycraft.toml").exists()
+
+
+def test_workspace_limit_is_order_independent_and_language_probes_are_static(
+    tmp_path: Path,
+) -> None:
+    for index in range(17):
+        project = tmp_path / "packages" / f"site{index}"
+        project.mkdir(parents=True)
+        (project / "requirements.txt").write_text("django", encoding="utf-8")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "hidden-name.java").write_text("private", encoding="utf-8")
+    (tmp_path / "package.json").write_text('{"workspaces":["packages/*"]}', encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text("[tool.pytest.ini_options]", encoding="utf-8")
+    signals = detect_project(tmp_path)
+    keys = {d.key for d in signals}
+    assert {"java", "pytest", "workspace", "layout.packages"} <= keys
+    assert "django" not in keys
+    assert "hidden-name" not in repr(signals)
+
+
+def test_init_records_confirmed_mappings_only(tmp_path: Path) -> None:
+    from andycraft.manifest import load_manifest
+
+    dependencies = [
+        "mongodb",
+        "react",
+        "typescript",
+        "tailwindcss",
+        "zustand",
+        "@tanstack/react-query",
+    ]
+    (tmp_path / "package.json").write_text(
+        json.dumps({"dependencies": dict.fromkeys(dependencies, "*")}), encoding="utf-8"
+    )
+    (tmp_path / "Jenkinsfile").touch()
+    (tmp_path / "k8s").mkdir()
+    (tmp_path / "compose.yaml").write_text("services:\n  rabbitmq: {}\n", encoding="utf-8")
+    init_project(tmp_path, profile=None, dry_run=False, ides=("codex",))
+    manifest = load_manifest(tmp_path / ".andycraft.toml")
+    assert manifest.profile == "frontend"
+    assert manifest.data == {"mongodb": True}
+    assert manifest.infrastructure == {"ci_cd": True, "compose": True}
+    assert manifest.messaging == {}
+    assert manifest.frontend == {
+        "react": True,
+        "typescript": True,
+        "tailwind": True,
+        "zustand": True,
+        "tanstack_query": True,
+    }

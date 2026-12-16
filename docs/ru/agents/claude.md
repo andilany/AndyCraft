@@ -12,6 +12,8 @@ AndyCraft записывает группы постоянных правил Cl
 
 Корневой `CLAUDE.md` импортирует `@.andycraft/project.md`. В [режиме `compact`](../configuration.md) тематические модули, которые не входят в постоянную часть, доступны через `andycraft context`. В режиме `full` правила всех выбранных модулей попадают в файлы групп.
 
+Если в `compact` одновременно формируется [общий файл](shared.md), `CLAUDE.md` импортирует `@AGENTS.md`, а в `000-core.md` остаётся краткая подсказка. Проверьте загруженные инструкции через `/memory`.
+
 ```bash
 andycraft init --ide claude
 andycraft sync

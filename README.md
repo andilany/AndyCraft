@@ -10,6 +10,8 @@ AndyCraft — локальная утилита экосистемы AndyForge �
 
 ## Установка
 
+**Версия с реестром пока доступна из исходников.** Для Windows, Linux и macOS используйте [локальную установку](#установка-из-исходников) из этой рабочей копии. Сетевой установщик ниже относится к опубликованным релизам.
+
 Откройте корень своего проекта в Bash на Linux или в Git Bash на Windows. Поддерживаются x64 и ARM64. В WSL используйте вариант для Linux.
 
 ```bash
@@ -63,6 +65,29 @@ andycraft facts
 3. При необходимости выполните `andycraft facts --source docs/adr/discounts.md` с путём к вашему документу. Поместите полученный комментарий под соответствующим требованием на отдельной строке. При изменении файла `doctor` попросит сверить решение.
 4. Выполните `andycraft sync` и проверьте изменения. **Не помещайте секреты в инструкции.** Текст проекта может попасть в отслеживаемые Git файлы агентов, даже если исходный файл исключён из Git.
 
+## Реестр и обновления
+
+Для нового проекта без известного стека подойдёт `minimal`. Для существующего проекта сначала посмотрите `andycraft detect --json`. Если уже есть манифест, начните с `andycraft diff`. Проекты со старым именем переносятся через `migrate`.
+
+```bash
+andycraft registry validate
+andycraft init --profile backend --extra-profile production --ide codex --ide claude --ide zed --model gpt-6.3-astra
+andycraft rules search --tag astra
+andycraft rules info behavior.independent-judgment
+andycraft rules explain behavior.independent-judgment
+andycraft update --check --json
+andycraft diff
+andycraft update
+```
+
+Для общих инструкций режим `compact` использует один текст и нативные импорты или ссылки. Три [рекомендации OpenAI](docs/research/REGISTRY_AUDIT.md) включаются только явно. Например, `andycraft rules enable behavior.progress-updates --dry-run` покажет изменение. Период задаёт `progress_seconds`. Команда `rules pin ID VERSION` фиксирует версию независимо от способа выдачи.
+
+Файл `.andycraft/rules.lock.json` хранит версии, источники и суммы управляемых частей. Храните его рядом с манифестом. Последнюю применённую правку можно просмотреть через `andycraft rollback --dry-run` и вернуть через `andycraft rollback`. Локальный `.andycraft/rollback.json` может содержать предыдущие инструкции и настройки. Исключите его из публикации.
+
+Если процесс прервался во время записи, дождитесь остановки других команд и проверьте `andycraft doctor`. При сообщении `interrupted_transaction` запустите `andycraft recover --dry-run`, сверьте пути и выполните `andycraft recover`. Временный журнал `.andycraft-transaction.json` остаётся локальным. [Порядок восстановления](docs/REGISTRY.md#восстановить-прерванную-запись).
+
+[Инструкции по работе с реестром](docs/REGISTRY.md) · [Источники и проверка изменений](docs/REGISTRY_SOURCES.md) · [Аудит](docs/research/REGISTRY_AUDIT.md)
+
 ## Основные команды
 
 | Задача | Команда |
@@ -87,7 +112,7 @@ andycraft doctor --strict --json
 
 ## Агенты и документация
 
-[Codex](docs/ru/agents/codex.md), OpenCode, JetBrains Junie, Google Antigravity и Devin CLI используют [общий AGENTS.md](docs/ru/agents/shared.md). Для [Claude Code](docs/ru/agents/claude.md), [Cursor](docs/ru/agents/cursor.md), [GitHub Copilot](docs/ru/agents/copilot.md) и [Gemini CLI](docs/ru/agents/gemini.md) есть отдельные форматы. [Матрица совместимости](docs/research/HARNESSES.md) описывает, как клиенты загружают файлы. Глобальный `bootstrap` необязателен.
+[Codex](docs/ru/agents/codex.md), OpenCode, Cline, Zed, JetBrains Junie, Google Antigravity и Devin CLI используют [общий AGENTS.md](docs/ru/agents/shared.md). Для [Claude Code](docs/ru/agents/claude.md), [Cursor](docs/ru/agents/cursor.md), [GitHub Copilot](docs/ru/agents/copilot.md) и [Gemini CLI](docs/ru/agents/gemini.md) есть отдельные форматы. [Матрица совместимости](docs/research/HARNESSES.md) описывает, как клиенты загружают файлы. Глобальный `bootstrap` необязателен.
 
 - [Начало работы](docs/ru/getting-started.md) · [Инструкции проекта](docs/ru/project-instructions.md) · [CLI](docs/ru/cli.md)
 - [Концепция](docs/PRODUCT_VISION.md) · [Архитектура](docs/ARCHITECTURE.md) · [План развития](docs/ROADMAP.md)

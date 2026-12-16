@@ -3,22 +3,26 @@ from __future__ import annotations
 from pathlib import Path
 
 from andycraft import __version__
+from andycraft.adapters.outputs import read_entry
+from andycraft.errors import SafetyError
 from andycraft.filesystem import (
     WriteScope,
-    apply_plan,
+    input_digest,
     plan_delete,
+    plan_items,
     plan_write,
 )
-from andycraft.managed_blocks import is_owned_rule, remove_managed_block
+from andycraft.installation import (
+    check_ownership,
+    check_snapshot,
+    entry_remainder,
+    read_lock,
+    validate_undo,
+)
+from andycraft.managed_blocks import is_owned_rule
 from andycraft.models import PlannedDelete, PlannedWrite, ProjectManifest, SyncResult
 from andycraft.project import ProjectPaths
-
-
-def _read(path: Path) -> str | None:
-    try:
-        return path.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return None
+from andycraft.transactions import apply_project_plan
 
 
 def _scope(paths: ProjectPaths) -> WriteScope:
@@ -30,6 +34,7 @@ def _scope(paths: ProjectPaths) -> WriteScope:
                 paths.generated,
                 paths.project_rules,
                 paths.codex,
+                paths.zed,
                 paths.claude,
                 paths.gemini,
                 paths.legacy_cursor_rule,
@@ -39,27 +44,31 @@ def _scope(paths: ProjectPaths) -> WriteScope:
         allowed_prefixes=(
             paths.rules_dir,
             paths.cursor_rules_dir,
+            paths.antigravity_native_dir,
             paths.claude_native_dir,
             paths.copilot_native_dir,
         ),
     )
 
 
-def _plan_managed_root(path: Path) -> tuple[PlannedWrite | None, PlannedDelete | None]:
-    existing = _read(path)
+def _plan_managed_root(
+    paths: ProjectPaths, path: Path
+) -> tuple[PlannedWrite | None, PlannedDelete | None]:
+    existing = read_entry(paths.root, path)
     if existing is None:
         return None, None
-    cleaned = remove_managed_block(existing)
+    cleaned = entry_remainder(paths, path, existing)
     if cleaned == existing:
         return None, None
-    if not cleaned.strip():
-        return None, plan_delete(path)
-    return plan_write(path, cleaned), None
+    if cleaned is None:
+        return None, plan_delete(path, original=existing)
+    return plan_write(path, cleaned, original=existing), None
 
 
 def native_rule_patterns(paths: ProjectPaths) -> tuple[tuple[Path, str], ...]:
     return (
         (paths.cursor_rules_dir, paths.layout.cursor_pattern),
+        (paths.antigravity_native_dir, paths.layout.antigravity_pattern),
         (paths.claude_native_dir, "*.md"),
         (paths.copilot_native_dir, "*.instructions.md"),
     )
@@ -74,8 +83,10 @@ def plan_project_cleanup(
     deletes: list[PlannedDelete] = []
     warnings: list[str] = []
 
-    for path in (paths.codex, paths.claude, paths.gemini, paths.copilot):
-        write, delete = _plan_managed_root(path)
+    for path in (paths.codex, paths.zed, paths.claude, paths.gemini, paths.copilot):
+        if path == paths.zed and path.is_dir(follow_symlinks=False):
+            continue
+        write, delete = _plan_managed_root(paths, path)
         if write is not None:
             writes.append(write)
         if delete is not None:
@@ -85,13 +96,15 @@ def plan_project_cleanup(
         if not directory.exists():
             continue
         for path in sorted(directory.glob(pattern)):
-            if is_owned_rule(_read(path)):
-                deletes.append(plan_delete(path))
+            original = read_entry(paths.root, path)
+            if is_owned_rule(original):
+                deletes.append(plan_delete(path, original=original))
             elif path.name.startswith(f"{paths.layout.native_name}-"):
                 warnings.append(f"Skipped file without an AndyCraft ownership marker: {path}")
 
-    if is_owned_rule(_read(paths.legacy_cursor_rule)):
-        deletes.append(plan_delete(paths.legacy_cursor_rule))
+    old_cursor = read_entry(paths.root, paths.legacy_cursor_rule)
+    if is_owned_rule(old_cursor):
+        deletes.append(plan_delete(paths.legacy_cursor_rule, original=old_cursor))
 
     deletes.append(plan_delete(paths.manifest))
     if paths.manifest.is_file():
@@ -128,8 +141,18 @@ def merge_reconfigure_plans(
 def uninstall_project(root: Path, *, purge: bool, dry_run: bool) -> SyncResult:
     paths = ProjectPaths(root.resolve())
     writes, deletes, warnings = plan_project_cleanup(paths, purge=purge)
+    if paths.manifest.is_file():
+        check_snapshot(paths)
+    check_ownership(paths, {item.path for item in plan_items(writes, deletes)})
+    if paths.manifest.is_file() and read_lock(paths):
+        deletes = (*deletes, plan_delete(paths.lock))
+        if paths.undo.exists():
+            validate_undo(paths)
+            deletes = (*deletes, plan_delete(paths.undo))
     scope = _scope(paths)
-    applied_writes, applied_deletes = apply_plan(writes, deletes, dry_run=dry_run, scope=scope)
+    applied_writes, applied_deletes = apply_project_plan(
+        writes, deletes, dry_run=dry_run, scope=scope
+    )
     return SyncResult(
         writes=applied_writes,
         deletes=applied_deletes,
@@ -182,11 +205,15 @@ def configure_project(
         manifest,
         create_project_file=True,
         ides=selected_ides,
+        replace_existing=replace_existing,
     )
 
     # Full reconfiguration resets stale keys. Targeted edits keep user extensions.
     if not preserve_manifest:
+        original = next(item for item in new_writes if item.path == paths.manifest)
         fresh_manifest = plan_write(paths.manifest, render_manifest(manifest, None))
+        if fresh_manifest.expected_digest != original.expected_digest:
+            raise SafetyError(f"Concurrent modification, review before retrying: {paths.manifest}")
         new_writes = tuple(
             fresh_manifest if item.path == paths.manifest else item for item in new_writes
         )
@@ -207,6 +234,11 @@ def configure_project(
         new_deletes,
         dry_run=dry_run,
     )
+    if not dry_run:
+        saved = next(item for item in applied_writes if item.path == paths.manifest)
+        manifest.source_digest = (
+            input_digest(saved.content) if saved.changed else saved.expected_digest
+        )
     return SyncResult(
         writes=applied_writes,
         deletes=applied_deletes,

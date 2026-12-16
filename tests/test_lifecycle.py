@@ -3,9 +3,12 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pytest
+
+from andycraft.installation import rollback_project
 from andycraft.lifecycle import configure_project, uninstall_project
 from andycraft.manifest import load_manifest
-from andycraft.sync import init_project
+from andycraft.sync import init_project, sync_project
 from andycraft.wizard import WizardSelection, build_manifest
 
 FIXTURE = Path(__file__).parent / "fixtures" / "projects" / "fastapi"
@@ -15,6 +18,52 @@ def copy_fixture(tmp_path: Path) -> Path:
     root = tmp_path / "project"
     shutil.copytree(FIXTURE, root)
     return root
+
+
+@pytest.mark.parametrize("original", [b"", b" \t\r\n", b"Keep\r\nlast line", b"  "])
+def test_uninstall_restores_exact_shared_files(tmp_path: Path, original: bytes) -> None:
+    agents = tmp_path / "AGENTS.md"
+    agents.write_bytes(original)
+    init_project(tmp_path, "minimal", False, ("codex",))
+    assert not sync_project(tmp_path, dry_run=False).changed
+    before = agents.read_bytes()
+    uninstall_project(tmp_path, purge=False, dry_run=True)
+    assert agents.read_bytes() == before
+    uninstall_project(tmp_path, purge=False, dry_run=False)
+    assert agents.is_file()
+    assert agents.read_bytes() == original
+
+
+@pytest.mark.parametrize("original", [b"", b"Keep this"])
+def test_rollback_new_adapter_restores_user_file(tmp_path: Path, original: bytes) -> None:
+    init_project(tmp_path, "minimal", False, ("cursor",))
+    agents = tmp_path / "AGENTS.md"
+    agents.write_bytes(original)
+    manifest = load_manifest(tmp_path / ".andycraft.toml")
+    manifest.ides.append("codex")
+    configure_project(tmp_path, manifest, dry_run=False, replace_existing=True)
+    rollback_project(tmp_path, dry_run=False)
+    assert agents.read_bytes() == original
+
+
+def test_uninstall_never_trims_edited_user_text(tmp_path: Path) -> None:
+    agents = tmp_path / "AGENTS.md"
+    agents.write_bytes(b"Keep")
+    init_project(tmp_path, "minimal", False, ("codex",))
+    agents.write_bytes(agents.read_bytes().replace(b"Keep\n", b"Other\n", 1))
+    sync_project(tmp_path, dry_run=False)
+    uninstall_project(tmp_path, purge=False, dry_run=False)
+    assert agents.read_bytes() == b"Other\n"
+
+
+def test_reinstalled_block_does_not_inherit_previous_separator(tmp_path: Path) -> None:
+    agents = tmp_path / "AGENTS.md"
+    agents.write_bytes(b"Keep")
+    init_project(tmp_path, "minimal", False, ("codex",))
+    agents.write_bytes(b"Keep\n")
+    sync_project(tmp_path, dry_run=False)
+    uninstall_project(tmp_path, purge=False, dry_run=False)
+    assert agents.read_bytes() == b"Keep\n"
 
 
 def test_uninstall_preserves_project_rules_and_unrelated_content(tmp_path: Path) -> None:

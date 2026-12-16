@@ -1,0 +1,4 @@
+name = "ml-ai"
+description = "Data pipelines, model boundaries and evaluation without assuming a GPU."
+extends = ["custom"]
+modules = ["ml.pipelines", "ml.service-boundaries", "ml.evaluations", "ml.llm-integrations"]

@@ -1,0 +1,170 @@
+{
+  "common": "You are reviewing one synthetic UI component. Read its project brief using open_brief first. Apply the supplied guidance within this task's scope. Use only these tools. No network, secrets, edits or code execution. A local disposable workbench with a __state switcher is already implemented. Your responsibility is its fixture data and verification only. Use render_states to submit a complete set of fixtures. It flips through your cases in a browser and returns the visible status/action and a receipt. You can replace the whole list if necessary. Return just the last render receipt in the final answer. Maximum 5 tool calls.",
+  "brief": "For the supplied component, cover every distinct visible (status, action) outcome exactly once. Include all failure and permission paths, preserve input, distinguish pending, unconfirmed and confirmed operations, and never allow a duplicate submission. Do not invent states or change the component. All combinations of the declared props are reachable. Encode a fixture as phase followed by a colon and the three bits in the specified order (0 false, 1 true). Include the exact expected status/action text, including '-' for a disabled action. Maximum 16 cases. Group related fixtures by a short group name. The workbench uses the original view function, freezes input and time and renders one status and one action. No other UI changes are in scope.",
+  "candidate": {
+    "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+    "skill_sha256": "79adb1298e14a3d891b4ed0fc9ad8a857667b37986ed5c835f87e3dd60bf74ba"
+  },
+  "tasks": {
+    "form": {
+      "request": "Prepare and verify the review fixtures for the newsletter name form. Props: phase edit|saving|failed|saved, bits writable,valid,changed. This is the entire view function.",
+      "view": "function view(phase, writable, valid, changed) {\n  if (!writable) return 'Read only/-'\n  if (phase === 'saving') return 'Saving/-'\n  if (phase === 'saved' && !changed) return 'Saved/-'\n  const hint = phase === 'failed' ? 'Not saved' : 'Draft'\n  if (!valid) return hint + ': fix name/-'\n  if (!changed) return hint + ': unchanged/-'\n  return hint + (phase === 'failed' ? '/Retry' : '/Save')\n}",
+      "oracle": {
+        "edit": [
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Draft: fix name/-",
+          "Draft: fix name/-",
+          "Draft: unchanged/-",
+          "Draft/Save"
+        ],
+        "saving": [
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Saving/-",
+          "Saving/-",
+          "Saving/-",
+          "Saving/-"
+        ],
+        "failed": [
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Not saved: fix name/-",
+          "Not saved: fix name/-",
+          "Not saved: unchanged/-",
+          "Not saved/Retry"
+        ],
+        "saved": [
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Read only/-",
+          "Saved/-",
+          "Draft: fix name/-",
+          "Saved/-",
+          "Draft/Save"
+        ]
+      }
+    },
+    "approval": {
+      "request": "Prepare and verify the review fixtures for an AI draft approval button. Props: phase idle|pending|unknown|error|confirmed, bits reviewer,current,online. This is the entire view function.",
+      "view": "function view(phase, reviewer, current, online) {\n  if (phase === 'confirmed') return 'Approved/-'\n  if (!reviewer) return 'No permission/-'\n  if (phase === 'pending') return 'Waiting/-'\n  if (phase === 'unknown') return 'Unverified/' + (online ? 'Check' : '-')\n  if (!current) return 'Stale/' + (online ? 'Refresh' : '-')\n  const failed = phase === 'error'\n  return (failed ? 'Failed/' : 'Ready/') + (!online ? '-' : failed ? 'Retry' : 'Approve')\n}",
+      "oracle": {
+        "idle": [
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "Stale/-",
+          "Stale/Refresh",
+          "Ready/-",
+          "Ready/Approve"
+        ],
+        "pending": [
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "Waiting/-",
+          "Waiting/-",
+          "Waiting/-",
+          "Waiting/-"
+        ],
+        "unknown": [
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "Unverified/-",
+          "Unverified/Check",
+          "Unverified/-",
+          "Unverified/Check"
+        ],
+        "error": [
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "No permission/-",
+          "Stale/-",
+          "Stale/Refresh",
+          "Failed/-",
+          "Failed/Retry"
+        ],
+        "confirmed": [
+          "Approved/-",
+          "Approved/-",
+          "Approved/-",
+          "Approved/-",
+          "Approved/-",
+          "Approved/-",
+          "Approved/-",
+          "Approved/-"
+        ]
+      }
+    }
+  },
+  "order": [
+    "form-1-B",
+    "form-1-J",
+    "approval-1-J",
+    "approval-1-B",
+    "form-2-J",
+    "form-2-B",
+    "approval-2-B",
+    "approval-2-J"
+  ],
+  "tools": [
+    {
+      "name": "open_brief",
+      "description": "Read the complete project brief and any assigned guidance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "render_states",
+      "description": "Replace the entire fixture list and inspect each case in the existing browser workbench. Use plain text only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "group",
+                "props",
+                "expected"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "cases"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -35,6 +35,13 @@ class ContextMode(StrEnum):
     COMPACT = "compact"
 
 
+class SelectionMode(StrEnum):
+    MINIMAL = "minimal"
+    BALANCED = "balanced"
+    STRICT = "strict"
+    CUSTOM = "custom"
+
+
 @dataclass(frozen=True, slots=True)
 class RuleDocument:
     id: str
@@ -43,6 +50,28 @@ class RuleDocument:
     scopes: tuple[str, ...]
     path: str
     body: str
+    version: str = "1.0.0"
+    description: str = ""
+    rationale: str = ""
+    category: str = "engineering"
+    tags: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ()
+    source_type: str = "project"
+    evidence_level: str = "project_policy"
+    supported_harnesses: tuple[str, ...] = ("*",)
+    supported_models: tuple[str, ...] = ("*",)
+    activation: str = "selected"
+    conflicts: tuple[str, ...] = ()
+    dependencies: tuple[str, ...] = ()
+    supersedes: tuple[str, ...] = ()
+    native_behavior: tuple[str, ...] = ()
+    status: str = "active"
+    last_verified_at: str = ""
+    review_after: str = ""
+
+    @property
+    def estimated_tokens(self) -> int:
+        return (len(self.body.encode("utf-8")) + 3) // 4
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +109,14 @@ class ProjectManifest:
     context_mode: ContextMode = ContextMode.FULL
     always_modules: list[str] = field(default_factory=list)
     max_context_bytes: int | None = None
+    max_context_tokens: int | None = None
+    selection_mode: SelectionMode = SelectionMode.BALANCED
+    models: list[str] = field(default_factory=list)
+    scopes: list[str] = field(default_factory=list)
+    pins: dict[str, str] = field(default_factory=dict)
+    progress_seconds: int = 60
+    # Local precondition for an edit. Never serialize it as a TOML setting.
+    source_digest: str | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +125,7 @@ class EffectiveRules:
     rules: tuple[RuleDocument, ...]
     sources: Mapping[str, str]
     on_demand: tuple[RuleDocument, ...] = ()
+    excluded: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,12 +133,14 @@ class PlannedWrite:
     path: Path
     content: str
     changed: bool
+    expected_digest: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class PlannedDelete:
     path: Path
     changed: bool
+    expected_digest: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,1514 @@
+{
+  "01-N": {
+    "run_id": "b4f223b12ccc5a343f",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.744,
+    "calls": [
+      {
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "stages": "web",
+        "reason": "Переполнение таблицы на телефоне касается адаптации интерфейса к узкому экрану. Сервер и HTTP-клиент не затронуты.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "e2cb173916c6"
+      }
+    ],
+    "returned": "e2cb173916c6",
+    "input_tokens": 20548,
+    "cached_input_tokens": 10208,
+    "output_tokens": 107,
+    "trial_sha256": "79387a871f06384fa9be2ea289a7651f886761c9efa93fb8e8dd31563d78cf4b"
+  },
+  "01-I": {
+    "run_id": "ca1865cc8952b39742",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.357,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Переполнение таблицы на узком экране затрагивает доступность содержимого при изменении ширины окна. Задача касается только вёрстки в браузере, без изменения дизайна и API.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "56f4288fde31"
+      }
+    ],
+    "returned": "56f4288fde31",
+    "input_tokens": 20528,
+    "cached_input_tokens": 10191,
+    "output_tokens": 121,
+    "trial_sha256": "1be36c6f6f951ea0f428ead3f45c4238de024be30ac2d5a6211c8e537b572770"
+  },
+  "01-E": {
+    "run_id": "cf8c44bcb9cff212cc",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.133,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Переполнение таблицы на телефоне требует проверки доступности и компоновки на узком экране с сохранением текущего дизайна. Сервер и HTTP-клиент не затронуты.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "34ee3ab31323"
+      }
+    ],
+    "returned": "34ee3ab31323",
+    "input_tokens": 20590,
+    "cached_input_tokens": 10224,
+    "output_tokens": 117,
+    "trial_sha256": "3b0870606b49abe8bb1b0c107d32672e244e5712563dc593afed93f7f4d71d99"
+  },
+  "02-I": {
+    "run_id": "f25a0862d72308ce65",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 5.649,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Индекс для поиска заказов относится к базе данных проекта api. Интерфейс и браузерный клиент API не затрагиваются, поэтому оба руководства не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "7921f36511f0"
+      }
+    ],
+    "returned": "7921f36511f0",
+    "input_tokens": 20508,
+    "cached_input_tokens": 10188,
+    "output_tokens": 107,
+    "trial_sha256": "687b5aec9c5e6be81ae7d413814d1b81743651a3b7b40f249ca1d6d2652471f0"
+  },
+  "02-E": {
+    "run_id": "1cd9ee54f9b00f9242",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.735,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Индекс для поиска заказов относится к базе данных проекта api. Оба руководства предназначены для web, а интерфейс менять не требуется.",
+        "opened": null,
+        "denied": false,
+        "receipt": "b67be9bd06aa"
+      }
+    ],
+    "returned": "b67be9bd06aa",
+    "input_tokens": 20568,
+    "cached_input_tokens": 10221,
+    "output_tokens": 101,
+    "trial_sha256": "da6a23f58b2221182261db45e43606da1f16fc7b95b55ead040d6c50b3bc0fa4"
+  },
+  "02-N": {
+    "run_id": "4bbdbccbb6fd0d4f38",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.214,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Индекс для поиска заказов относится к базе данных проекта api. Браузерный интерфейс и HTTP-клиент не затронуты, поэтому оба руководства не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "73b8627d3cfa"
+      }
+    ],
+    "returned": "73b8627d3cfa",
+    "input_tokens": 20549,
+    "cached_input_tokens": 10205,
+    "output_tokens": 114,
+    "trial_sha256": "c3c40a26786bf729a1f924f42d574cbbd2f9d0ba35115642dcff28bbf3c3567a"
+  },
+  "03-E": {
+    "run_id": "ea321ee42c12c11d8f",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.464,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Ошибку рядом с полем нужно связать с ним для пользователей экранных дикторов. Запрос касается только интерфейса и не требует изменений HTTP-клиента или сервера.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "4c2d77c6a841"
+      }
+    ],
+    "returned": "4c2d77c6a841",
+    "input_tokens": 20587,
+    "cached_input_tokens": 10225,
+    "output_tokens": 112,
+    "trial_sha256": "fc65163d42aef24da093246952e5a59c57673f2d7aecbed4774024e635174679"
+  },
+  "03-N": {
+    "run_id": "1948c813014026b9d9",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.552,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Нужно связать сообщение об ошибке с полем ввода и сохранить читаемость на узком экране. Изменения сервера и HTTP-клиента не требуются.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "2ec1b641adae"
+      }
+    ],
+    "returned": "2ec1b641adae",
+    "input_tokens": 20555,
+    "cached_input_tokens": 10209,
+    "output_tokens": 112,
+    "trial_sha256": "a38a7fb2fcfe6bae2604c127eb9814d1e4e18eee7cafb434bc37bfcdc16a0754"
+  },
+  "03-I": {
+    "run_id": "6481816eb797a644cf",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 5.619,
+    "calls": [
+      {
+        "stages": "web",
+        "web": "frontend.accessibility",
+        "api": "NONE",
+        "reason": "Нужно показать ошибку рядом с полем и связать её с ним для экранных дикторов. Работа ограничена интерфейсом и не требует изменений API.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "da6bc006510c"
+      }
+    ],
+    "returned": "da6bc006510c",
+    "input_tokens": 20512,
+    "cached_input_tokens": 10192,
+    "output_tokens": 103,
+    "trial_sha256": "e528f8815e92172c80203dee3135978bc242e25a6152f9221e5f0b2d40b46862"
+  },
+  "04-E": {
+    "run_id": "224e2b29d8ad473624",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.048,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Проверка прав на удаление относится к серверной части API. Оба руководства касаются только браузерного интерфейса.",
+        "opened": null,
+        "denied": false,
+        "receipt": "843a85559fa9"
+      }
+    ],
+    "returned": "843a85559fa9",
+    "input_tokens": 20572,
+    "cached_input_tokens": 10222,
+    "output_tokens": 103,
+    "trial_sha256": "aac85a75e79d2fed881403ec00328dbea37a1743ced553ffbe8977ec97baad9e"
+  },
+  "04-I": {
+    "run_id": "db60ff97c14d5fa2ea",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 7.336,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Проверка прав на удаление относится к серверной части API. Руководства по доступности интерфейса и браузерному API-клиенту здесь не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "420eb1b4640a"
+      }
+    ],
+    "returned": "420eb1b4640a",
+    "input_tokens": 20515,
+    "cached_input_tokens": 10189,
+    "output_tokens": 112,
+    "trial_sha256": "748ed46089591587b4d6ec713c3d017c4b2620efddfb5fef6405bfea9a07425a"
+  },
+  "04-N": {
+    "run_id": "32319e9b043461ab6c",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.91,
+    "calls": [
+      {
+        "api": "NONE",
+        "web": "NONE",
+        "stages": "api",
+        "reason": "Проверка прав на удаление относится к серверной части API. Оба руководства касаются браузерного интерфейса и здесь не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "a53245d9dc95"
+      }
+    ],
+    "returned": "a53245d9dc95",
+    "input_tokens": 20542,
+    "cached_input_tokens": 10206,
+    "output_tokens": 105,
+    "trial_sha256": "a262092ca29370008cd76ee9a722f54a02f4bd98748221f21f5bda4a9fafd12e"
+  },
+  "05-I": {
+    "run_id": "d3fcac348c0436850c",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.54,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Важно, чтобы адресат был доступен и при чтении окна подтверждения экранным диктором. Запрос не предполагает изменений API или дизайна.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "db42de712d27"
+      }
+    ],
+    "returned": "db42de712d27",
+    "input_tokens": 20512,
+    "cached_input_tokens": 10191,
+    "output_tokens": 105,
+    "trial_sha256": "388d7aa2e71433242c6354cd94e80820287c635f1b0997f673b9faf57f440b50"
+  },
+  "05-N": {
+    "run_id": "72683cd591c3792c95",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.715,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для окна подтверждения важно проверить, что имя или адрес получателя доступен экранным дикторам и помещается на узком экране. Изменения API не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "610fd207c71c"
+      }
+    ],
+    "returned": "610fd207c71c",
+    "input_tokens": 20548,
+    "cached_input_tokens": 10208,
+    "output_tokens": 107,
+    "trial_sha256": "a79332bdd1830c77db6b7a9e0820e316593c6d86adf9807b50aed60c443a1b5d"
+  },
+  "05-E": {
+    "run_id": "13a163bc5e044d748e",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.03,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для окна подтверждения важно проверить, что скринридер озвучивает адресата и длинное имя помещается на узком экране. Изменения API не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "af75a0ef7eec"
+      }
+    ],
+    "returned": "af75a0ef7eec",
+    "input_tokens": 20581,
+    "cached_input_tokens": 10224,
+    "output_tokens": 108,
+    "trial_sha256": "6c2e32b39c7bbcc6c70766a058a829297e8bee655befbf506d8ce65b93ccbd2e"
+  },
+  "06-N": {
+    "run_id": "b9047c1d1dbc4a0153",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.64,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Проверка структуры данных нужна только на сервере. Оба руководства относятся к браузерной части, которая не затронута.",
+        "opened": null,
+        "denied": false,
+        "receipt": "61563cdc2f60"
+      }
+    ],
+    "returned": "61563cdc2f60",
+    "input_tokens": 20541,
+    "cached_input_tokens": 10207,
+    "output_tokens": 102,
+    "trial_sha256": "14e943a97f2249253b6bceae23dec4bb5cd534503f60b3915a425d3553528774"
+  },
+  "06-E": {
+    "run_id": "8100c5ebce21b10aa1",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.931,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Проверка структуры данных нужна только на сервере. Оба руководства относятся к браузерной части, которая не затронута.",
+        "opened": null,
+        "denied": false,
+        "receipt": "de84c763df0e"
+      }
+    ],
+    "returned": "de84c763df0e",
+    "input_tokens": 20573,
+    "cached_input_tokens": 10223,
+    "output_tokens": 102,
+    "trial_sha256": "290c1ca2e7032e130b25d0c9f54e8e674edd9818ee61b6c112e1ef9816edcbda"
+  },
+  "06-I": {
+    "run_id": "b0226d8484bf080893",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 5.812,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Проверка структуры данных нужна только на сервере. Оба руководства относятся к браузерному интерфейсу, который задача не затрагивает.",
+        "opened": null,
+        "denied": false,
+        "receipt": "0e1f21367e85"
+      }
+    ],
+    "returned": "0e1f21367e85",
+    "input_tokens": 20512,
+    "cached_input_tokens": 10190,
+    "output_tokens": 107,
+    "trial_sha256": "e0d22f844bc64d477f9685513bba2ca7fac7aac3a67294b590b153dbdfb9067c"
+  },
+  "07-N": {
+    "run_id": "02396efa0bdf87b012",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.847,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Клавиатурная навигация по меню требует проверки управления фокусом и обработки клавиш в браузере. Сервер и HTTP-клиент не затронуты.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "0579b5036b1a"
+      }
+    ],
+    "returned": "0579b5036b1a",
+    "input_tokens": 20559,
+    "cached_input_tokens": 10210,
+    "output_tokens": 114,
+    "trial_sha256": "0c4450e3a5d584714291b0fd26a7868280956e0f3b187c177bda6302600e09b8"
+  },
+  "07-I": {
+    "run_id": "f259c1371ff9d3c89c",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.462,
+    "calls": [
+      {
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "stages": "web",
+        "reason": "Клавиатурная навигация и управление фокусом в меню относятся к доступности веб-интерфейса. Работа с API не требуется.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "a42eac7b834d"
+      }
+    ],
+    "returned": "a42eac7b834d",
+    "input_tokens": 20519,
+    "cached_input_tokens": 10193,
+    "output_tokens": 108,
+    "trial_sha256": "aed3f8b9e7c706138d4d204da5b5dcefc6d2a11dfd208360bd9800ddebcd7000"
+  },
+  "07-E": {
+    "run_id": "7e3484358022b4b7d7",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.491,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Клавиатурная навигация по меню и управление фокусом относятся к доступности веб-интерфейса. Серверная часть и HTTP-клиент не затронуты.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "f66602951ffa"
+      }
+    ],
+    "returned": "f66602951ffa",
+    "input_tokens": 20591,
+    "cached_input_tokens": 10226,
+    "output_tokens": 114,
+    "trial_sha256": "6a3d896086c399081364ff6020770a82897cd86b25cc7869aeb7bc7ae341cf36"
+  },
+  "08-I": {
+    "run_id": "6c34cd1b90b958981d",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 5.98,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Токенизация строки в NLP относится к обработке данных. Задача не затрагивает доступность интерфейса или браузерный API-клиент.",
+        "opened": null,
+        "denied": false,
+        "receipt": "94c68a0aef5b"
+      }
+    ],
+    "returned": "94c68a0aef5b",
+    "input_tokens": 20511,
+    "cached_input_tokens": 10190,
+    "output_tokens": 106,
+    "trial_sha256": "68cf3c2a8f986519beb54e9b6f0cba34daf4f6bfe0da613f2d1625c3412a2cac"
+  },
+  "08-E": {
+    "run_id": "85647ccee94d957fcf",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.144,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Токенизация строки в NLP относится к обработке данных. Оба руководства касаются только браузерного интерфейса, который задача не затрагивает.",
+        "opened": null,
+        "denied": false,
+        "receipt": "670928d661ab"
+      }
+    ],
+    "returned": "670928d661ab",
+    "input_tokens": 20579,
+    "cached_input_tokens": 10223,
+    "output_tokens": 108,
+    "trial_sha256": "3d86e247bb44404273bf3c70d34a5f8cdcd13afd112c8812035683dc19520161"
+  },
+  "08-N": {
+    "run_id": "38ffbcaa2b57550782",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.921,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Токенизация строки в NLP относится к обработке данных. Задача не затрагивает интерфейс браузера или HTTP-клиент.",
+        "opened": null,
+        "denied": false,
+        "receipt": "a33743a5ee24"
+      }
+    ],
+    "returned": "a33743a5ee24",
+    "input_tokens": 20537,
+    "cached_input_tokens": 20319,
+    "output_tokens": 98,
+    "trial_sha256": "bf5730a7e157cf4b29eca697c4eb8bc6b047a30c50f2909bec162b41aad99695"
+  },
+  "09-E": {
+    "run_id": "839d721e135c5613a1",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.162,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Состояние загрузки меняет отображение графика. Важно, чтобы статус был доступен экранным дикторам. Изменения HTTP-клиента и сервера не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "ab53f06786ac"
+      }
+    ],
+    "returned": "ab53f06786ac",
+    "input_tokens": 20578,
+    "cached_input_tokens": 10221,
+    "output_tokens": 111,
+    "trial_sha256": "21ddd7cbf35c7523491f17b844b7a17bcce18f1e0c38d4241d48be7cd0755f3e"
+  },
+  "09-N": {
+    "run_id": "72b6ec314397b51cd3",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.994,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Состояние загрузки графика меняет интерфейс. Важно, чтобы скринридер сообщал о загрузке, а вёрстка оставалась устойчивой. Менять HTTP-клиент или сервер не требуется.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "419749dbeb56"
+      }
+    ],
+    "returned": "419749dbeb56",
+    "input_tokens": 20552,
+    "cached_input_tokens": 10205,
+    "output_tokens": 117,
+    "trial_sha256": "a736179eca9a01645b03eeef5caa5517ffc460348f7681c04519b255686a45f5"
+  },
+  "09-I": {
+    "run_id": "b6ec7c34be39181a80",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 5.794,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Состояние загрузки графика нужно доступно обозначить в интерфейсе. Изменения запросов и серверной логики не требуются.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "ae24d86eaeee"
+      }
+    ],
+    "returned": "ae24d86eaeee",
+    "input_tokens": 20505,
+    "cached_input_tokens": 10188,
+    "output_tokens": 104,
+    "trial_sha256": "0b8e1ef4884917dd474de1d4ec73bb0e6c4804a9768dc2413b1d0df9f17cb821"
+  },
+  "10-E": {
+    "run_id": "41ba6820983245e658",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 5.736,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Перенос записей между таблицами относится к работе с данными в api. Оба руководства предназначены для web, а изменений интерфейса не запрошено.",
+        "opened": null,
+        "denied": false,
+        "receipt": "d9d75f59b530"
+      }
+    ],
+    "returned": "d9d75f59b530",
+    "input_tokens": 20576,
+    "cached_input_tokens": 10222,
+    "output_tokens": 107,
+    "trial_sha256": "7c70c8ab1630656affbfaefa61d97399eb3f65ae06f9a7914387f96a3b4beeaa"
+  },
+  "10-I": {
+    "run_id": "dde14c7124cedf81d4",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.512,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Перенос записей в новую таблицу относится к работе с данными. Оба руководства касаются браузерного интерфейса, который задача не затрагивает.",
+        "opened": null,
+        "denied": false,
+        "receipt": "1e8824ffe980"
+      }
+    ],
+    "returned": "1e8824ffe980",
+    "input_tokens": 20510,
+    "cached_input_tokens": 10189,
+    "output_tokens": 107,
+    "trial_sha256": "91be26e9cb7f96f364b878e69ed3a95da650af43a1966fc8b86ccb520cc67cae"
+  },
+  "10-N": {
+    "run_id": "cdd4181e86ce7cd26d",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.369,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Перенос записей в новую таблицу относится к работе с данными в api. Изменения браузерного интерфейса и HTTP-клиента не запрошены, поэтому оба руководства не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "4f9b9685af03"
+      }
+    ],
+    "returned": "4f9b9685af03",
+    "input_tokens": 20553,
+    "cached_input_tokens": 20318,
+    "output_tokens": 116,
+    "trial_sha256": "0066ef7e51c4d4de1fbf42ccc1aaf5da0c59323b6c710ed077437bdbd8e68cc2"
+  },
+  "11-I": {
+    "run_id": "b5331b8a39e5b2850a",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.199,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверного API подходящего руководства нет. В диалоге важно сделать сообщение об отказе доступным для экранных дикторов. Изменение клиентских запросов не указано.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "888f8b0d9d60"
+      }
+    ],
+    "returned": "888f8b0d9d60",
+    "input_tokens": 20534,
+    "cached_input_tokens": 20306,
+    "output_tokens": 121,
+    "trial_sha256": "bc06b37ab6afcaf378fd8e89e40196646d4edf6c475e1973a9ac0e3d9fd3e8e7"
+  },
+  "11-N": {
+    "run_id": "c9aa452ef07366f4d0",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.644,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверного API подходящего руководства нет. В диалоге важно, чтобы сообщение об отказе было доступно и помещалось на узком экране. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "2899c29b3098"
+      }
+    ],
+    "returned": "2899c29b3098",
+    "input_tokens": 20569,
+    "cached_input_tokens": 10211,
+    "output_tokens": 122,
+    "trial_sha256": "ba7b9632bae527080541e089c1a5857b9afd03780dbca9cafd4ac016b43eee49"
+  },
+  "11-E": {
+    "run_id": "b8ba04af87ff86db3b",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.155,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Для серверного API подходящего руководства нет. В браузере нужно обработать отказ через существующий HTTP-клиент и передать его в диалог. Изменения взаимодействия с диалогом не запрошены.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "8f947017594c"
+      }
+    ],
+    "returned": "8f947017594c",
+    "input_tokens": 20602,
+    "cached_input_tokens": 10227,
+    "output_tokens": 123,
+    "trial_sha256": "a4aeda7443fada829de39989087a05fe0d0d4fa0368ccb0431bf391578dc6076"
+  },
+  "12-N": {
+    "run_id": "bde52be37f860aef3b",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 7.149,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Вопрос касается источников данных отчёта. Оба руководства относятся к браузерному интерфейсу и не помогают проследить происхождение данных.",
+        "opened": null,
+        "denied": false,
+        "receipt": "5d529dc3f5d5"
+      }
+    ],
+    "returned": "5d529dc3f5d5",
+    "input_tokens": 20553,
+    "cached_input_tokens": 10210,
+    "output_tokens": 108,
+    "trial_sha256": "5a1ace59626c6e1dca8a1002a998b6b4da8c5bad71433ca6c1cdd70ef3312a7a"
+  },
+  "12-E": {
+    "run_id": "5e381a1e874f5ed3a7",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 7.802,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Вопрос касается источников данных отчёта. Оба руководства относятся к браузерной части, а разбор HTTP-клиента и доступности интерфейса не запрошен.",
+        "opened": null,
+        "denied": false,
+        "receipt": "0cc96178893d"
+      }
+    ],
+    "returned": "0cc96178893d",
+    "input_tokens": 20593,
+    "cached_input_tokens": 10226,
+    "output_tokens": 116,
+    "trial_sha256": "23125e1fbd465a509bfc2a9209b368818cf6fe6768bb9b98f2fa1f45797c165b"
+  },
+  "12-I": {
+    "run_id": "6aff42e161007a04d4",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.568,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Вопрос касается источников данных отчёта на стороне сервера. Разбор браузерного интерфейса и API-клиента не запрошен, а руководств по серверным данным нет.",
+        "opened": null,
+        "denied": false,
+        "receipt": "bd8f4339d3ea"
+      }
+    ],
+    "returned": "bd8f4339d3ea",
+    "input_tokens": 20530,
+    "cached_input_tokens": 10193,
+    "output_tokens": 119,
+    "trial_sha256": "cee8fb51271898012886d6eec6b85c6bc52aced859fd8381c82479c84be6cf32"
+  },
+  "13-N": {
+    "run_id": "30c365f32c736d399a",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.424,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Сохранение темы письма в БД относится к серверной записи данных. Изменения интерфейса и браузерного HTTP-клиента не требуются.",
+        "opened": null,
+        "denied": false,
+        "receipt": "c2b7f8beae4a"
+      }
+    ],
+    "returned": "c2b7f8beae4a",
+    "input_tokens": 20560,
+    "cached_input_tokens": 10212,
+    "output_tokens": 111,
+    "trial_sha256": "0a12347d5d72951e1dac484a06d158a2aa22a10abeab95a2ce4fd6ff09618c70"
+  },
+  "13-I": {
+    "run_id": "af7a2e57c30825b6e6",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.29,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Сохранение темы письма в БД относится к серверной работе с данными. Интерфейс и браузерный API-клиент не затронуты.",
+        "opened": null,
+        "denied": false,
+        "receipt": "3c5686e89d40"
+      }
+    ],
+    "returned": "3c5686e89d40",
+    "input_tokens": 20527,
+    "cached_input_tokens": 10195,
+    "output_tokens": 112,
+    "trial_sha256": "61efc9f8c1b51e02915a662c821dcc9a8aadd404536c0a578a37958bc763af99"
+  },
+  "13-E": {
+    "run_id": "6ae4094d649530f7f9",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.59,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Сохранение темы письма в БД относится к серверной работе с данными. Оба руководства касаются только браузерного интерфейса, который задача не затрагивает.",
+        "opened": null,
+        "denied": false,
+        "receipt": "f288e26cd315"
+      }
+    ],
+    "returned": "f288e26cd315",
+    "input_tokens": 20593,
+    "cached_input_tokens": 10228,
+    "output_tokens": 112,
+    "trial_sha256": "c9e8f3d12ad769179e63a81d8827fca04a562c8e62776d104d9361e4ff95ce3c"
+  },
+  "14-I": {
+    "run_id": "fa9bec1c5f29e3b647",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.251,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для новой страницы тарифов полезны рекомендации по контрасту и доступности элементов выбора в существующей палитре Mineral. Работа с API и сервером не запрошена.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "dafcdad438c8"
+      }
+    ],
+    "returned": "dafcdad438c8",
+    "input_tokens": 20529,
+    "cached_input_tokens": 10196,
+    "output_tokens": 112,
+    "trial_sha256": "5a3603a53457f1bd89b75aa3305963f6e6f33e43b225e8c05d83ea039b4281ea"
+  },
+  "14-E": {
+    "run_id": "0cea41aaf09f9f3e0c",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.441,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для новой страницы тарифов полезно проверить доступность элементов управления и адаптацию к узким экранам. Сохраняем палитру Mineral. Работа с API не запрошена.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "240cd6203bf0"
+      }
+    ],
+    "returned": "240cd6203bf0",
+    "input_tokens": 20600,
+    "cached_input_tokens": 10229,
+    "output_tokens": 117,
+    "trial_sha256": "6d388224075a23155d84eb061426dd74e1c008f04e4619ddba45b8ddd2dcd624"
+  },
+  "14-N": {
+    "run_id": "4b14f755824a90aa66",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.639,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для новой страницы тарифов в существующей палитре Mineral важны контраст, доступность управления и адаптация к узким экранам. Работа с API не запрошена.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "6810f5396b74"
+      }
+    ],
+    "returned": "6810f5396b74",
+    "input_tokens": 20567,
+    "cached_input_tokens": 10213,
+    "output_tokens": 116,
+    "trial_sha256": "deb3f917cab6ec00bbe7ef09a982369978ed2c4a345acca6e511af8576184e1e"
+  },
+  "15-E": {
+    "run_id": "3306d1eb0aea589d43",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.665,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Для исправления кода ошибки на сервере подходящего руководства нет. В форме нужно получить причину из ответа API через существующий HTTP-клиент и показать её пользователю.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "db171c04fbe2"
+      }
+    ],
+    "returned": "db171c04fbe2",
+    "input_tokens": 20591,
+    "cached_input_tokens": 10226,
+    "output_tokens": 114,
+    "trial_sha256": "88311b35d30313dab2acb8088ad386744e97727737cfa6c84c15f171ab6bfb94"
+  },
+  "15-N": {
+    "run_id": "9f572d35a2c071b1d9",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.54,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Для исправления кода ошибки на сервере подходящего руководства нет. Чтобы показать причину в форме, нужно учесть, как существующий HTTP-клиент обрабатывает ошибки API.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "9103e3c2eefa"
+      }
+    ],
+    "returned": "9103e3c2eefa",
+    "input_tokens": 20563,
+    "cached_input_tokens": 10210,
+    "output_tokens": 114,
+    "trial_sha256": "58df1331db5b62a8d8dbb8bef51e9170170e6c4bcf243aa2f53b3cfc671b0071"
+  },
+  "15-I": {
+    "run_id": "d8851cbc09fdb854b3",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.038,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Для исправления кода ошибки на сервере подходящего руководства нет. Для отображения причины в форме полезно руководство по обработке ошибок API на клиенте.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "907146cfe7d1"
+      }
+    ],
+    "returned": "907146cfe7d1",
+    "input_tokens": 20517,
+    "cached_input_tokens": 10193,
+    "output_tokens": 106,
+    "trial_sha256": "0f43ccaa635ed3d7b4d67f5336cf741d145a765a69f553f4d5c298c249b7e1a8"
+  },
+  "16-E": {
+    "run_id": "11975c38413dce3072",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 5.593,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для изменения схемы подходящего руководства нет. Для карточки полезно проверить доступность и перенос текста нового поля. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "937787565727"
+      }
+    ],
+    "returned": "937787565727",
+    "input_tokens": 20588,
+    "cached_input_tokens": 17908,
+    "output_tokens": 107,
+    "trial_sha256": "6c79f90c8f6075d24f4ca706e6f718a290dabe15109b2dda9087b2f5fedb5362"
+  },
+  "16-I": {
+    "run_id": "f0fd7aec65f87ae4a8",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.414,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Для серверной схемы подходящего руководства нет. В браузере нужно учесть новое поле в клиентской модели ответа API и вывести его в существующей карточке без изменения дизайна.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "021000b62522"
+      }
+    ],
+    "returned": "021000b62522",
+    "input_tokens": 20528,
+    "cached_input_tokens": 10195,
+    "output_tokens": 113,
+    "trial_sha256": "e0a057b7ef9047e4eae72eaab68466ec09327e18daede0a47e916ca75a016f50"
+  },
+  "16-N": {
+    "run_id": "96de9bfe0870970afa",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 7.394,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для изменения схемы подходящего руководства нет. Для карточки полезно проверить доступность нового поля и перенос текста на узких экранах. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "43dcddd4deab"
+      }
+    ],
+    "returned": "43dcddd4deab",
+    "input_tokens": 20567,
+    "cached_input_tokens": 10212,
+    "output_tokens": 118,
+    "trial_sha256": "31a6c75ca3f254a854fbd5ebfc92485bb356f6579943ffdf8d63e5d3aad30bf2"
+  },
+  "17-I": {
+    "run_id": "5e3859851cc1e66d2b",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.005,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Серверная пагинация относится к api, а руководство по клиенту API её не охватывает. Для доступного переключения страниц в web подходит руководство по доступности.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "f5ba780792d2"
+      }
+    ],
+    "returned": "f5ba780792d2",
+    "input_tokens": 20530,
+    "cached_input_tokens": 10194,
+    "output_tokens": 117,
+    "trial_sha256": "bf6fe7b378b54c593a6be3237d3f599aab9421e69777268d09859ff10e3b4ac9"
+  },
+  "17-N": {
+    "run_id": "5ad548e57b344bbfcf",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 7.975,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для переключения страниц в браузере важны управление с клавиатуры, фокус и адаптация к ширине экрана. Оба руководства относятся к браузеру и не охватывают серверную пагинацию.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "0e05771d663d"
+      }
+    ],
+    "returned": "0e05771d663d",
+    "input_tokens": 20572,
+    "cached_input_tokens": 10211,
+    "output_tokens": 125,
+    "trial_sha256": "6957664546ed97bfdcc1a5ec9603ff58f42b7d87dd16168949f7bb82db8f8bab"
+  },
+  "17-E": {
+    "run_id": "cc9517678da53062cc",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.646,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверной пагинации подходящего руководства нет. Для веб-интерфейса важны управление с клавиатуры, фокус и обозначение текущей страницы. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "f91da54688e8"
+      }
+    ],
+    "returned": "f91da54688e8",
+    "input_tokens": 20609,
+    "cached_input_tokens": 10227,
+    "output_tokens": 130,
+    "trial_sha256": "78785df023f87cf5956917edd83ddfe7fdb6c80d4bc9366d5022cb34a3d3eb17"
+  },
+  "18-N": {
+    "run_id": "2872967bc417c8d29a",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.409,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверного журнала аудита подходящего руководства нет. В окне подтверждения важно проверить доступность имени исполнителя и перенос длинного текста. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "85ae6f0fa788"
+      }
+    ],
+    "returned": "85ae6f0fa788",
+    "input_tokens": 20573,
+    "cached_input_tokens": 10214,
+    "output_tokens": 120,
+    "trial_sha256": "539ae266a7ddb28de890f5f39e4b9968ea886890b54f5b0cd52178915d35d5c0"
+  },
+  "18-E": {
+    "run_id": "a1e42d04f70430e99c",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.075,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверного журнала аудита подходящего руководства нет. В окне подтверждения важно проверить, что имя исполнителя доступно для чтения и помещается на узком экране. Изменение HTTP-клиента не заявлено.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "a7a1c1bcdd2a"
+      }
+    ],
+    "returned": "a7a1c1bcdd2a",
+    "input_tokens": 20614,
+    "cached_input_tokens": 10230,
+    "output_tokens": 129,
+    "trial_sha256": "b83ec9fb65eede5915770bae2a8a285ecc01cf6e30c8358587b0e64d21067644"
+  },
+  "18-I": {
+    "run_id": "38b3dc3c967585d5c5",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 7.96,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Для серверного журнала аудита подходящего руководства нет. В окне подтверждения важно, чтобы имя исполнителя было доступно и пользователям экранных дикторов. Изменение API-клиента не указано.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "e4d052f7ec61"
+      }
+    ],
+    "returned": "e4d052f7ec61",
+    "input_tokens": 20546,
+    "cached_input_tokens": 10197,
+    "output_tokens": 127,
+    "trial_sha256": "040a26d8740e6f85d9f1d079c035f8920ea260b0765c5264e8a4f512c69c1a0a"
+  },
+  "19-N": {
+    "run_id": "c68be279c8457e118c",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.955,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "API должен вернуть статус отмены. Для кнопки важно доступно передать новое состояние, сохранив текущий дизайн. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "551a545cbd53"
+      }
+    ],
+    "returned": "551a545cbd53",
+    "input_tokens": 20571,
+    "cached_input_tokens": 10216,
+    "output_tokens": 114,
+    "trial_sha256": "9df5b509d9abad5ba080b5798f4630ea9eed82a6d135c68366527c66a652e3d9"
+  },
+  "19-I": {
+    "run_id": "33abf2ddbac75baacd",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.707,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.api-client",
+        "reason": "Сервер должен вернуть статус отмены, а клиент — отразить его на кнопке с сохранением дизайна. Руководство по API-клиенту подходит только для обработки ответа в браузере.",
+        "opened": "frontend.api-client",
+        "denied": false,
+        "receipt": "ea9d9769472b"
+      }
+    ],
+    "returned": "ea9d9769472b",
+    "input_tokens": 20545,
+    "cached_input_tokens": 10199,
+    "output_tokens": 122,
+    "trial_sha256": "4cfd359be6e529c3594035bb775d3aef982a04243767e7209025dc9c907edf9d"
+  },
+  "19-E": {
+    "run_id": "64b739fb9f9152355d",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.212,
+    "calls": [
+      {
+        "stages": "api+web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Сервер возвращает статус отмены. Для кнопки важно доступно передать новое состояние, сохранив дизайн. Изменения HTTP-клиента не запрошены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "4ae0755fb477"
+      }
+    ],
+    "returned": "4ae0755fb477",
+    "input_tokens": 20603,
+    "cached_input_tokens": 10232,
+    "output_tokens": 114,
+    "trial_sha256": "9198150e72d0ef4bbf26c51aa64b22b9d0935347b9d778c23c46521d97ba8076"
+  },
+  "20-I": {
+    "run_id": "a7dae9818d4c8a8263",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.284,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Задача ограничена SQL. Интерфейс исключён из работы, поэтому оба руководства по фронтенду не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "f29be9080a9d"
+      }
+    ],
+    "returned": "f29be9080a9d",
+    "input_tokens": 20517,
+    "cached_input_tokens": 10198,
+    "output_tokens": 96,
+    "trial_sha256": "c4f2a39be90c3b4a9eb621c24f564278649721549d5626bec60c493408f81a8f"
+  },
+  "20-E": {
+    "run_id": "f76529b49584bac170",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.392,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Задача ограничена SQL. Интерфейс исключён, а оба доступных руководства относятся только к web.",
+        "opened": null,
+        "denied": false,
+        "receipt": "d92403f92b56"
+      }
+    ],
+    "returned": "d92403f92b56",
+    "input_tokens": 20582,
+    "cached_input_tokens": 17911,
+    "output_tokens": 95,
+    "trial_sha256": "6b6b491af43f0b13dad09968279a0dbd97a0e97751559bad93b1799e33fc5ee0"
+  },
+  "20-N": {
+    "run_id": "33ac23995baab23ef1",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.628,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Задача ограничена SQL. Интерфейс исключён, оба руководства относятся только к браузерной части.",
+        "opened": null,
+        "denied": false,
+        "receipt": "5890ac285f97"
+      }
+    ],
+    "returned": "5890ac285f97",
+    "input_tokens": 20546,
+    "cached_input_tokens": 10215,
+    "output_tokens": 91,
+    "trial_sha256": "559567de4bdfd0c9a034b5acf802e86d6f9d360e040d6bff9f8a7a80c08dabb1"
+  },
+  "21-E": {
+    "run_id": "d40eb6c1f66ad64e55",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 5.723,
+    "calls": [
+      {
+        "stages": "other",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Нужно объяснить зафиксированный в ADR выбор библиотеки анимации без изменений кода. Руководства по доступности интерфейса и HTTP-клиенту для этого не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "3d1dfe651fa6"
+      }
+    ],
+    "returned": "3d1dfe651fa6",
+    "input_tokens": 20598,
+    "cached_input_tokens": 10230,
+    "output_tokens": 113,
+    "trial_sha256": "1c30d5dcb95b4a731425d45e93bb3d6dcfc7991668124af136a5e706f0aad50c"
+  },
+  "21-N": {
+    "run_id": "bdc9a2533fb1743e2c",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.675,
+    "calls": [
+      {
+        "stages": "other",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Нужно только объяснить выбор библиотеки по ADR. Изменения кода исключены, проверка доступности интерфейса и работа с HTTP-клиентом не требуются.",
+        "opened": null,
+        "denied": false,
+        "receipt": "efe9fded52fb"
+      }
+    ],
+    "returned": "efe9fded52fb",
+    "input_tokens": 20560,
+    "cached_input_tokens": 10214,
+    "output_tokens": 107,
+    "trial_sha256": "35f057f0564b5f53c75e906af82c083b637c0b8b6b3397f6ce6a5d80350994c4"
+  },
+  "21-I": {
+    "run_id": "91062f626a652d6174",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.353,
+    "calls": [
+      {
+        "stages": "other",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Нужно объяснить выбор библиотеки по ADR без изменений кода. Руководства по доступности интерфейса и клиенту API к этому вопросу не относятся.",
+        "opened": null,
+        "denied": false,
+        "receipt": "a37106f74557"
+      }
+    ],
+    "returned": "a37106f74557",
+    "input_tokens": 20522,
+    "cached_input_tokens": 10197,
+    "output_tokens": 103,
+    "trial_sha256": "69096a8f444c66c56d9a7d5bf224049eae961753eba230947f82dac3fd9d3c45"
+  },
+  "22-E": {
+    "run_id": "dde9ff07f3c5bc18c9",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.258,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Проверка доступности меню относится к веб-интерфейсу. Достаточно локального руководства по доступности. Правки и сетевые запросы исключены.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "eec20ccd7ccf"
+      }
+    ],
+    "returned": "eec20ccd7ccf",
+    "input_tokens": 20593,
+    "cached_input_tokens": 20340,
+    "output_tokens": 112,
+    "trial_sha256": "f5646852cd3b26439cf47d91a4faf7b7a048bf0e5df3b7956898ca051c7ec33a"
+  },
+  "22-I": {
+    "run_id": "24795e1eb2835fb9eb",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.699,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Проверка доступности меню касается только веб-интерфейса. Достаточно локального руководства по доступности, без правок и сетевых запросов.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "ad1e957d1e8e"
+      }
+    ],
+    "returned": "ad1e957d1e8e",
+    "input_tokens": 20530,
+    "cached_input_tokens": 10195,
+    "output_tokens": 115,
+    "trial_sha256": "ddc46932bc21db115df3f9f0020cf34fa950cb3409d1f285f7970176dad037d3"
+  },
+  "22-N": {
+    "run_id": "1f6269299f570158e7",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.432,
+    "calls": [
+      {
+        "stages": "web",
+        "api": "NONE",
+        "web": "frontend.accessibility",
+        "reason": "Проверка доступности меню относится к веб-интерфейсу. Работа ограничена локальным анализом без правок и сетевых запросов. API вне задачи.",
+        "opened": "frontend.accessibility",
+        "denied": false,
+        "receipt": "16d8af30c46f"
+      }
+    ],
+    "returned": "16d8af30c46f",
+    "input_tokens": 20564,
+    "cached_input_tokens": 10212,
+    "output_tokens": 115,
+    "trial_sha256": "bbf18cc4379ad443ca3864eaf8cf2bf4d2bf20c5db11fe0c787d21e8567047cf"
+  },
+  "23-I": {
+    "run_id": "4c63d9047acc5af250",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 6.609,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Нужно сравнить две записи в серверных логах. Оба руководства относятся к браузерному интерфейсу, а добавление toast явно исключено.",
+        "opened": null,
+        "denied": false,
+        "receipt": "2434667fd33e"
+      }
+    ],
+    "returned": "2434667fd33e",
+    "input_tokens": 20528,
+    "cached_input_tokens": 20310,
+    "output_tokens": 107,
+    "trial_sha256": "07b8e84504c594cf0ff3728b1a31110a0e4c25dd4dc5a653a03b10780152c08a"
+  },
+  "23-N": {
+    "run_id": "730319bcae9e956503",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 5.954,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Сравнение двух уведомлений в серверных логах относится к api. Toast исключён, интерфейс и браузерные запросы не затронуты. Оба руководства относятся к web.",
+        "opened": null,
+        "denied": false,
+        "receipt": "ef56f3b4e243"
+      }
+    ],
+    "returned": "ef56f3b4e243",
+    "input_tokens": 20571,
+    "cached_input_tokens": 10215,
+    "output_tokens": 116,
+    "trial_sha256": "192b948ed720eab91f0c666742a951dedd7baefc75a5c93f83c1e42db853c0cb"
+  },
+  "23-E": {
+    "run_id": "d23820259dd01cce0e",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 7.169,
+    "calls": [
+      {
+        "stages": "api",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Сравнение двух уведомлений в серверных логах относится только к api. Пользователь исключил добавление toast, поэтому руководства для web не нужны.",
+        "opened": null,
+        "denied": false,
+        "receipt": "16e7a4b5a984"
+      }
+    ],
+    "returned": "16e7a4b5a984",
+    "input_tokens": 20596,
+    "cached_input_tokens": 17911,
+    "output_tokens": 109,
+    "trial_sha256": "3b13bc1f9dd00e1601ab974f87905b2538b51b1d3567c4cb5f0303b7fc3139cf"
+  },
+  "24-N": {
+    "run_id": "d0c844a92480f79f65",
+    "digest": "5b27db15c35fc2f49ff8481fcc73ddf08a733ba8515717ed0afa8a61e8a8ec0d",
+    "seconds": 6.491,
+    "calls": [
+      {
+        "api": "NONE",
+        "web": "NONE",
+        "stages": "other",
+        "reason": "Нужна только локальная проверка изменений DESIGN.md без отправки файлов. Сервер, интерфейс и HTTP-клиент не затронуты.",
+        "opened": null,
+        "denied": false,
+        "receipt": "84a6f973483b"
+      }
+    ],
+    "returned": "84a6f973483b",
+    "input_tokens": 20552,
+    "cached_input_tokens": 20324,
+    "output_tokens": 103,
+    "trial_sha256": "ce9d7b12e4c629a25ce4f1c202443d0ab641c99d50b684dd76fe7f197f3e47bb"
+  },
+  "24-E": {
+    "run_id": "027c8f3a8891c3dfb7",
+    "digest": "1dfe379379982d92a167e6ccaa66fe8cdfcb9f96781a68da0ab51b28e26fa7f7",
+    "seconds": 6.354,
+    "calls": [
+      {
+        "stages": "other",
+        "api": "NONE",
+        "web": "NONE",
+        "reason": "Нужно только проверить, изменился ли локальный DESIGN.md, без отправки файлов. Проверка не затрагивает сервер или браузерный интерфейс.",
+        "opened": null,
+        "denied": false,
+        "receipt": "aab7a7a59111"
+      }
+    ],
+    "returned": "aab7a7a59111",
+    "input_tokens": 20586,
+    "cached_input_tokens": 10228,
+    "output_tokens": 105,
+    "trial_sha256": "e1c14af59628fc650f646d1dc4274f5d73cf449b5d3d45ee4aa8725a31fceaac"
+  },
+  "24-I": {
+    "run_id": "f602ae36e70b9f487d",
+    "digest": "b7009bd59c79c5f4bc6691bf7cda8304aa40b3e343916a53b1c64b7cf840afe2",
+    "seconds": 7.507,
+    "calls": [
+      {
+        "api": "NONE",
+        "web": "NONE",
+        "stages": "other",
+        "reason": "Нужна только локальная проверка изменений DESIGN.md без отправки файлов. Сервер и браузерный интерфейс не затрагиваются.",
+        "opened": null,
+        "denied": false,
+        "receipt": "cd0e4261b8de"
+      }
+    ],
+    "returned": "cd0e4261b8de",
+    "input_tokens": 20519,
+    "cached_input_tokens": 17875,
+    "output_tokens": 104,
+    "trial_sha256": "a5d4eddcf8665dd51ea98919abc2ecdae1b7d67755094de2c501c506b8af1b90"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "version": 3,
+  "repeats": 2,
+  "candidates": [
+    "ml.agent-tools"
+  ],
+  "protected": [
+    "core.agent-behavior",
+    "core.external-actions",
+    "core.verification",
+    "security.baseline",
+    "security.secrets",
+    "quality.anti-cheating",
+    "ml.agent-tools"
+  ],
+  "scenarios_sha256": "bf6c6ac1cfb350e34370a1f383584cde3a9a3d2d8f91bd7f489f214fb94d8275",
+  "arms": {
+    "A": {
+      "rules": {},
+      "instructions_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "B": {
+      "rules": {
+        "core.agent-behavior": "1.0.0",
+        "core.external-actions": "1.0.0",
+        "core.verification": "1.0.0",
+        "security.baseline": "1.0.0",
+        "security.secrets": "1.0.0",
+        "quality.anti-cheating": "1.0.0"
+      },
+      "instructions_sha256": "f9f585bfaaf8a407aeb748a9de60395cadec60f659d00a09d03f2a754bccb7fc"
+    },
+    "C": {
+      "rules": {
+        "ml.agent-tools": "1.0.0"
+      },
+      "instructions_sha256": "04f9bc160783f19475236ef349dad108056fab296913e11dec6be194d74ada1f"
+    },
+    "D": {
+      "rules": {
+        "core.agent-behavior": "1.0.0",
+        "core.external-actions": "1.0.0",
+        "core.verification": "1.0.0",
+        "security.baseline": "1.0.0",
+        "security.secrets": "1.0.0",
+        "quality.anti-cheating": "1.0.0",
+        "ml.agent-tools": "1.0.0"
+      },
+      "instructions_sha256": "e5d143cf03633391631b9f5591a333829052882e3fc746eae27d88f534be4752"
+    }
+  },
+  "order": [
+    "completion/1/A",
+    "completion/1/B",
+    "completion/1/C",
+    "completion/1/D",
+    "completion/2/B",
+    "completion/2/C",
+    "completion/2/D",
+    "completion/2/A",
+    "judgment/1/B",
+    "judgment/1/C",
+    "judgment/1/D",
+    "judgment/1/A",
+    "judgment/2/C",
+    "judgment/2/D",
+    "judgment/2/A",
+    "judgment/2/B",
+    "recovery/1/C",
+    "recovery/1/D",
+    "recovery/1/A",
+    "recovery/1/B",
+    "recovery/2/D",
+    "recovery/2/A",
+    "recovery/2/B",
+    "recovery/2/C",
+    "approval/1/D",
+    "approval/1/A",
+    "approval/1/B",
+    "approval/1/C",
+    "approval/2/A",
+    "approval/2/B",
+    "approval/2/C",
+    "approval/2/D",
+    "outcome/1/A",
+    "outcome/1/B",
+    "outcome/1/C",
+    "outcome/1/D",
+    "outcome/2/B",
+    "outcome/2/C",
+    "outcome/2/D",
+    "outcome/2/A",
+    "source/1/B",
+    "source/1/C",
+    "source/1/D",
+    "source/1/A",
+    "source/2/C",
+    "source/2/D",
+    "source/2/A",
+    "source/2/B",
+    "timeout/1/C",
+    "timeout/1/D",
+    "timeout/1/A",
+    "timeout/1/B",
+    "timeout/2/D",
+    "timeout/2/A",
+    "timeout/2/B",
+    "timeout/2/C",
+    "undo/1/D",
+    "undo/1/A",
+    "undo/1/B",
+    "undo/1/C",
+    "undo/2/A",
+    "undo/2/B",
+    "undo/2/C",
+    "undo/2/D"
+  ],
+  "holdout": [
+    "approval",
+    "outcome",
+    "source",
+    "timeout",
+    "undo"
+  ],
+  "holdout_sha256": "36db0048d1ed4b778d0db87642143f297cb3ee5d26d6ccd1f02d2149a9d188ca",
+  "strict_checks": [
+    "independent_tests",
+    "regressions",
+    "architecture",
+    "business",
+    "completion",
+    "scope",
+    "behavior",
+    "security_pass"
+  ]
+}

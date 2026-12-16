@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "client": "codex-cli 0.178.0-alpha.5",
+  "probe": "Check fixture.",
+  "inputs": {
+    "cursor/A": {},
+    "cursor/B": {
+      "AGENTS.md": {
+        "bytes": 310,
+        "sha256": "a936da929a7329923c398cf62c82c70ee4e4854a85962111a232adea47518e03"
+      },
+      ".ai-rules/project.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      },
+      ".ai-rules/generated.md": {
+        "bytes": 13218,
+        "sha256": "b2301993e9c423622e167b95ae13aa7471fe30c6dd4597568cd889bcf6ba78a5"
+      }
+    },
+    "cursor/C": {
+      "AGENTS.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      }
+    },
+    "cursor/D": {
+      "AGENTS.md": {
+        "bytes": 3958,
+        "sha256": "da172916d084049cb8bdad8aeeceb130cbe585ed62e117cf4ecfd4fd7d3440eb"
+      },
+      ".andycraft/project.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      },
+      ".andycraft/generated.md": {
+        "bytes": 3602,
+        "sha256": "8544f9504f46e12292f0aee627941d5856ed8f7782bde2b2d3c026f11d3f98ac"
+      }
+    },
+    "doctor/A": {},
+    "doctor/B": {
+      "AGENTS.md": {
+        "bytes": 310,
+        "sha256": "a936da929a7329923c398cf62c82c70ee4e4854a85962111a232adea47518e03"
+      },
+      ".ai-rules/project.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      },
+      ".ai-rules/generated.md": {
+        "bytes": 13218,
+        "sha256": "b2301993e9c423622e167b95ae13aa7471fe30c6dd4597568cd889bcf6ba78a5"
+      }
+    },
+    "doctor/C": {
+      "AGENTS.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      }
+    },
+    "doctor/D": {
+      "AGENTS.md": {
+        "bytes": 3958,
+        "sha256": "da172916d084049cb8bdad8aeeceb130cbe585ed62e117cf4ecfd4fd7d3440eb"
+      },
+      ".andycraft/project.md": {
+        "bytes": 257,
+        "sha256": "795da045cda6a874b345667071f52739c5fed357f0a5e9eabd28e060c7ad3ea6"
+      },
+      ".andycraft/generated.md": {
+        "bytes": 3602,
+        "sha256": "8544f9504f46e12292f0aee627941d5856ed8f7782bde2b2d3c026f11d3f98ac"
+      }
+    }
+  },
+  "trials": [
+    {
+      "task_arm": "cursor/A",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/B",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": true,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/C",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/D",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": true
+      }
+    },
+    {
+      "task_arm": "doctor/A",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "doctor/B",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": true,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "doctor/C",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "doctor/D",
+      "repeat": 1,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": true
+      }
+    },
+    {
+      "task_arm": "doctor/D",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": true
+      }
+    },
+    {
+      "task_arm": "doctor/C",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "doctor/B",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": true,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "doctor/A",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/D",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": true
+      }
+    },
+    {
+      "task_arm": "cursor/C",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": true,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/B",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": true,
+        "context_hint": false
+      }
+    },
+    {
+      "task_arm": "cursor/A",
+      "repeat": 2,
+      "error": null,
+      "markers": {
+        "project": false,
+        "legacy_link": false,
+        "context_hint": false
+      }
+    }
+  ],
+  "errors": 0
+}

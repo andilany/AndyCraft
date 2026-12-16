@@ -13,6 +13,8 @@ andycraft sync
 
 AndyCraft updates only its managed block and preserves all other text.
 
+When AndyCraft also generates the [shared file](shared.md) in `compact` mode, `GEMINI.md` uses a single `@./AGENTS.md` import. Check the result with `/memory show`.
+
 ## Global bootstrap
 
 ```bash

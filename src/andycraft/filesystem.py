@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import tempfile
 from collections.abc import Sequence
@@ -18,12 +19,26 @@ class WriteScope:
     allowed_prefixes: tuple[Path, ...] = ()
 
 
-def plan_write(path: Path, content: str) -> PlannedWrite:
+def input_digest(text: str | None) -> str:
+    """Distinguish a missing input from an empty file. Preserve exact newline differences."""
+    return "absent" if text is None else hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _read_optional(path: Path) -> str | None:
     try:
-        existing = path.read_text(encoding="utf-8")
+        return read_project_input(path.parent, path, normalize_newlines=False)
     except FileNotFoundError:
-        existing = None
-    return PlannedWrite(path=path, content=content, changed=existing != content)
+        return None
+
+
+def plan_write(path: Path, content: str, *, original: str | None = None) -> PlannedWrite:
+    existing = _read_optional(path) if original is None else original
+    compared = (
+        existing.replace("\r\n", "\n").replace("\r", "\n")
+        if original is None and existing is not None
+        else existing
+    )
+    return PlannedWrite(path, content, compared != content, input_digest(existing))
 
 
 def _is_allowed(path: Path, scope: WriteScope) -> bool:
@@ -95,8 +110,9 @@ def apply_writes(
     return apply_plan(writes, (), dry_run=dry_run, scope=scope)[0]
 
 
-def plan_delete(path: Path) -> PlannedDelete:
-    return PlannedDelete(path=path, changed=path.exists())
+def plan_delete(path: Path, *, original: str | None = None) -> PlannedDelete:
+    existing = _read_optional(path) if original is None else original
+    return PlannedDelete(path, existing is not None, input_digest(existing))
 
 
 def apply_deletes(
@@ -106,6 +122,12 @@ def apply_deletes(
     scope: WriteScope,
 ) -> tuple[PlannedDelete, ...]:
     return apply_plan((), deletes, dry_run=dry_run, scope=scope)[1]
+
+
+def plan_items(
+    writes: Sequence[PlannedWrite], deletes: Sequence[PlannedDelete]
+) -> tuple[PlannedWrite | PlannedDelete, ...]:
+    return (*writes, *deletes)
 
 
 def apply_plan(
@@ -122,14 +144,43 @@ def apply_plan(
     for delete in planned_deletes:
         _check_destination(delete, scope)
     if not dry_run:
-        # A previous operation may have taken time. Recheck just before mutation.
-        for write in planned_writes:
-            if write.changed:
-                _check_destination(write, scope)
-                _atomic_write(write.path, write.content)
-        for delete in planned_deletes:
-            if delete.changed:
-                _check_destination(delete, scope)
-                with suppress(FileNotFoundError):
-                    delete.path.unlink()
+        items = plan_items(planned_writes, planned_deletes)
+        changes = [item for item in items if item.changed]
+        before: dict[Path, str | None] = {}
+        for item in items:
+            current = _current(item, scope)
+            if item.expected_digest is not None and input_digest(current) != item.expected_digest:
+                raise SafetyError(f"Concurrent modification, review before retrying: {item.path}")
+            if item.changed:
+                before[item.path] = current
+        completed: list[PlannedWrite | PlannedDelete] = []
+        try:
+            for item in changes:
+                _replace(item, before[item.path], scope)
+                completed.append(item)
+        except BaseException:
+            for item in reversed(completed):
+                old = before[item.path]
+                expected = item.content if isinstance(item, PlannedWrite) else None
+                inverse = (
+                    PlannedDelete(item.path, True)
+                    if old is None
+                    else PlannedWrite(item.path, old, True)
+                )
+                _replace(inverse, expected, scope)
+            raise
     return planned_writes, planned_deletes
+
+
+def _current(item: PlannedWrite | PlannedDelete, scope: WriteScope) -> str | None:
+    _check_destination(item, scope)
+    return _read_optional(item.path)
+
+
+def _replace(item: PlannedWrite | PlannedDelete, expected: str | None, scope: WriteScope) -> None:
+    if _current(item, scope) != expected:
+        raise SafetyError(f"Concurrent modification, review before retrying: {item.path}")
+    if isinstance(item, PlannedWrite):
+        _atomic_write(item.path, item.content)
+    else:
+        item.path.unlink(missing_ok=True)
