@@ -14,11 +14,13 @@ IDE_LABELS: dict[str, str] = {
     "junie": "JetBrains Junie",
     "antigravity": "Google Antigravity",
     "devin": "Devin CLI",
+    "zed": "Zed Agent",
+    "cline": "Cline",
 }
 SUPPORTED_IDES = tuple(IDE_LABELS)
 # Keep the original selection for non-interactive init and manifests without `ides`.
 DEFAULT_IDES = ("codex", "claude", "cursor", "copilot", "gemini")
-AGENTS_MD_IDES = frozenset({"codex", "opencode", "junie", "antigravity", "devin"})
+AGENTS_MD_IDES = frozenset({"codex", "opencode", "junie", "antigravity", "devin", "zed", "cline"})
 
 
 def normalize_ides(values: Iterable[str] | None, *, default_all: bool) -> tuple[str, ...]:

@@ -23,12 +23,21 @@ class ProjectLayout:
     def cursor_pattern(self) -> str:
         return f"{self.native_name}-*.mdc"
 
+    @property
+    def antigravity_pattern(self) -> str:
+        return f"{self.native_name}-*.md"
+
 
 CURRENT = ProjectLayout(".andycraft", "andycraft")
 LEGACY = ProjectLayout(".ai-rules", "airules")
+JOURNAL = ".andycraft-transaction.json"
+RECOVERY_HINT = "Unfinished project write. Review andycraft recover --dry-run before continuing."
 
 
 def _detect_layout(root: Path) -> ProjectLayout:
+    if (root / JOURNAL).exists(follow_symlinks=False):
+        raise ConfigurationError(RECOVERY_HINT)
+
     # Uninstall keeps project.md by default. Reuse it even without a manifest.
     def evidence(layout: ProjectLayout) -> str | None:
         for name in (layout.manifest, layout.project_file):
@@ -65,12 +74,28 @@ class ProjectPaths:
         return self.rules_dir / "generated.md"
 
     @property
+    def lock(self) -> Path:
+        return self.rules_dir / "rules.lock.json"
+
+    @property
+    def undo(self) -> Path:
+        return self.rules_dir / "rollback.json"
+
+    @property
     def project_rules(self) -> Path:
         return self.rules_dir / "project.md"
 
     @property
     def codex(self) -> Path:
         return self.root / "AGENTS.md"
+
+    @property
+    def zed(self) -> Path:
+        return self.root / ".rules"
+
+    @property
+    def antigravity_native_dir(self) -> Path:
+        return self.root / ".agents" / "rules"
 
     @property
     def claude(self) -> Path:
@@ -107,7 +132,8 @@ def find_project_root(start: Path) -> Path:
         current = current.parent
     for candidate in (current, *current.parents):
         if (
-            (candidate / CURRENT.manifest).is_file()
+            (candidate / JOURNAL).exists(follow_symlinks=False)
+            or (candidate / CURRENT.manifest).is_file()
             or (candidate / LEGACY.manifest).is_file()
             or (candidate / ".git").exists()
         ):

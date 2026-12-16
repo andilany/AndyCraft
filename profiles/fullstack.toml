@@ -1,0 +1,4 @@
+name = "fullstack"
+description = "Combined client and server contracts for mixed stacks."
+extends = ["backend", "frontend"]
+modules = []

@@ -12,6 +12,8 @@ AndyCraft writes persistent rule groups to the project’s Claude rules director
 
 The root `CLAUDE.md` imports `@.andycraft/project.md`. In [compact mode](../configuration.md), use `andycraft context` for selected modules outside the persistent set. In `full` mode the group files contain all selected modules.
 
+If AndyCraft also generates the [shared file](shared.md) in `compact` mode, `CLAUDE.md` imports `@AGENTS.md` and `000-core.md` contains a short hint. Use `/memory` to check which instructions loaded.
+
 ```bash
 andycraft init --ide claude
 andycraft sync

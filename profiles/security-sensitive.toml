@@ -1,0 +1,4 @@
+name = "security-sensitive"
+description = "Explicit security review of authentication and permissions."
+extends = ["custom"]
+modules = ["security.auth", "security.rbac"]

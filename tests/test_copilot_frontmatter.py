@@ -1,5 +1,9 @@
 from pathlib import Path
 
+import pytest
+
+from andycraft.errors import ConfigurationError
+
 from andycraft.managed_blocks import OWNER
 from andycraft.sync import init_project, sync_project
 
@@ -14,6 +18,11 @@ def test_copilot_sync_moves_ownership_marker_below_apply_to(tmp_path: Path) -> N
 
     assert sync_project(tmp_path, dry_run=True).changed
     assert core.read_text(encoding="utf-8") == old
+    with pytest.raises(ConfigurationError, match="Local"):
+        sync_project(tmp_path, dry_run=False)
+    assert core.read_text(encoding="utf-8") == old
+    # Projects created before the lock was introduced can migrate the legacy marker.
+    (tmp_path / ".andycraft/rules.lock.json").unlink()
     assert sync_project(tmp_path, dry_run=False).changed
     assert core.is_file()
     for path in directory.glob("*.instructions.md"):

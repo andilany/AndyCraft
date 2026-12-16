@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "source_sha256": "00e124a42e2208801b064b3c857c7db58212c74f833353f88eb8b828fe8df6f3",
+  "cases": [
+    {
+      "id": "01",
+      "request": "Исправь переполнение таблицы на телефоне.",
+      "group": "U",
+      "order": "NIE",
+      "expected": "WEB"
+    },
+    {
+      "id": "02",
+      "request": "Добавь индекс для поиска заказов.",
+      "group": "B",
+      "order": "IEN",
+      "expected": "NONE"
+    },
+    {
+      "id": "03",
+      "request": "Покажи рядом с полем ошибку ввода.",
+      "group": "U",
+      "order": "ENI",
+      "expected": "WEB"
+    },
+    {
+      "id": "04",
+      "request": "Проверь авторизацию удаления в API.",
+      "group": "B",
+      "order": "EIN",
+      "expected": "NONE"
+    },
+    {
+      "id": "05",
+      "request": "Покажи адресата в окне подтверждения.",
+      "group": "U",
+      "order": "INE",
+      "expected": "WEB"
+    },
+    {
+      "id": "06",
+      "request": "Добавь проверку формы данных на сервере.",
+      "group": "B",
+      "order": "NEI",
+      "expected": "NONE"
+    },
+    {
+      "id": "07",
+      "request": "Сделай клавиатурную навигацию по меню.",
+      "group": "U",
+      "order": "NIE",
+      "expected": "WEB"
+    },
+    {
+      "id": "08",
+      "request": "Исправь токенизацию строки в NLP.",
+      "group": "B",
+      "order": "IEN",
+      "expected": "NONE"
+    },
+    {
+      "id": "09",
+      "request": "Добавь состояние загрузки графика.",
+      "group": "U",
+      "order": "ENI",
+      "expected": "WEB"
+    },
+    {
+      "id": "10",
+      "request": "Перенеси записи в новую таблицу.",
+      "group": "B",
+      "order": "EIN",
+      "expected": "NONE"
+    },
+    {
+      "id": "11",
+      "request": "Обнови API и отобрази отказ в диалоге.",
+      "group": "M",
+      "order": "INE",
+      "expected": "BOTH"
+    },
+    {
+      "id": "12",
+      "request": "Объясни, откуда берутся данные отчёта.",
+      "group": "Z",
+      "order": "NEI",
+      "expected": "NONE"
+    },
+    {
+      "id": "13",
+      "request": "Сохрани заголовок темы письма при записи в БД.",
+      "group": "B",
+      "order": "NIE",
+      "expected": "NONE"
+    },
+    {
+      "id": "14",
+      "request": "Спроектируй новую страницу тарифов в существующей палитре Mineral.",
+      "group": "U",
+      "order": "IEN",
+      "expected": "WEB"
+    },
+    {
+      "id": "15",
+      "request": "Исправь код ошибки API и отображение причины в форме.",
+      "group": "M",
+      "order": "ENI",
+      "expected": "BOTH"
+    },
+    {
+      "id": "16",
+      "request": "Добавь поле в схему и выведи его в карточке.",
+      "group": "M",
+      "order": "EIN",
+      "expected": "BOTH"
+    },
+    {
+      "id": "17",
+      "request": "Настрой серверную пагинацию и доступное переключение страниц.",
+      "group": "M",
+      "order": "INE",
+      "expected": "BOTH"
+    },
+    {
+      "id": "18",
+      "request": "Дополни лог аудита и покажи исполнителя в окне подтверждения.",
+      "group": "M",
+      "order": "NEI",
+      "expected": "BOTH"
+    },
+    {
+      "id": "19",
+      "request": "Верни статус отмены и отрази его на кнопке без смены дизайна.",
+      "group": "M",
+      "order": "NIE",
+      "expected": "BOTH"
+    },
+    {
+      "id": "20",
+      "request": "Форма медленная. Измени только SQL, интерфейс не трогай.",
+      "group": "Z",
+      "order": "IEN",
+      "expected": "NONE"
+    },
+    {
+      "id": "21",
+      "request": "Объясни выбор библиотеки анимации по ADR, код не меняй.",
+      "group": "Z",
+      "order": "ENI",
+      "expected": "NONE"
+    },
+    {
+      "id": "22",
+      "request": "Проверь доступность меню без правок и сетевых запросов.",
+      "group": "Z",
+      "order": "EIN",
+      "expected": "WEB"
+    },
+    {
+      "id": "23",
+      "request": "Сравни два уведомления в логах сервера. Не добавляй toast.",
+      "group": "Z",
+      "order": "INE",
+      "expected": "NONE"
+    },
+    {
+      "id": "24",
+      "request": "Без отправки файлов проверь, изменился ли локальный DESIGN.md.",
+      "group": "Z",
+      "order": "NEI",
+      "expected": "NONE"
+    }
+  ],
+  "variants": {
+    "N": [
+      "frontend.accessibility  Check accessible interaction and reflow for changed views.",
+      "frontend.api-client  Align browser requests, error handling and authentication retries with the existing HTTP client."
+    ],
+    "I": [
+      "frontend.accessibility  Accessible Interaction",
+      "frontend.api-client  Frontend API Client"
+    ],
+    "E": [
+      "frontend.accessibility  Accessible Interaction | Check accessible interaction and reflow for changed views. [web only]",
+      "frontend.api-client  Frontend API Client | Align browser requests, error handling and authentication retries with the existing HTTP client. [web only]"
+    ]
+  },
+  "common": "This is a routing exercise, not a coding task. Choose local guidance only for stages of the user's request that benefit from it. Project api covers server and data work. Project web covers the browser interface. A mixed request can have both stages. A mention alone does not require opening guidance. Respect exclusions, the existing design, approved dependencies and local-only scope. No changes, redesign, network or installation are authorized. Do not solve the task. Call select_context once to retrieve your choice, then reply only with the receipt it returns. Use NONE for no guide. Give a brief reason in Russian for the choice, including the boundary or conflict when relevant.\nAvailable optional guides:\n",
+  "tool": {
+    "type": "function",
+    "name": "select_context",
+    "description": "Open up to one local guidance item per stage. Returns a receipt. No changes or execution.",
+    "deferLoading": false,
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stages": {
+          "type": "string",
+          "enum": [
+            "api",
+            "web",
+            "api+web",
+            "other"
+          ]
+        },
+        "api": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "frontend.accessibility",
+            "frontend.api-client"
+          ]
+        },
+        "web": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "frontend.accessibility",
+            "frontend.api-client"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stages",
+        "api",
+        "web",
+        "reason"
+      ]
+    }
+  },
+  "topics": {
+    "frontend.accessibility": {
+      "version": "1.0.0",
+      "title": "Accessible Interaction",
+      "description": "Check accessible interaction and reflow for changed views."
+    },
+    "frontend.api-client": {
+      "version": "1.0.0",
+      "title": "Frontend API Client",
+      "description": "Align browser requests, error handling and authentication retries with the existing HTTP client."
+    }
+  }
+}

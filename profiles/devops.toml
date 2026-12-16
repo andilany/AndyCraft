@@ -1,0 +1,4 @@
+name = "devops"
+description = "Delivery checks, health probes and operational visibility."
+extends = ["custom"]
+modules = ["infrastructure.ci-cd", "infrastructure.healthchecks", "infrastructure.observability"]

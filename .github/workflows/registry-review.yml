@@ -1,0 +1,66 @@
+name: Review official sources
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+concurrency: andycraft-source-review
+
+jobs:
+  review:
+    if: >-
+      vars.ANDYCRAFT_SOURCE_REVIEWS == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      UV_PYTHON: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          version: "0.11.32"
+      - run: uv sync --locked --group dev
+      - run: uv run --locked andycraft registry validate
+      - name: Fetch approved pages without Git credentials
+        run: uv run --locked andycraft registry refresh --json
+      - name: Check that the catalog is unchanged and tests pass
+        run: |
+          git diff --exit-code HEAD -- rules profiles src
+          uv run --locked andycraft registry validate
+          uv run --locked pytest -q
+      - name: Open a draft for new observations only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          report=.andycraft/registry/review.md
+          index=.andycraft/registry/sources.json
+          if [[ -z "$(git status --porcelain --untracked-files=all -- "$report")" ]]; then
+            echo "No baseline or content changes."
+            exit 0
+          fi
+          pending=$(gh pr list --state open --base "$GITHUB_REF_NAME" --limit 100 \
+            --json headRefName,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository == false and (.headRefName | startswith("andycraft/source-review-")))] | length')
+          if [[ "$pending" != 0 ]]; then
+            echo "An earlier source review awaits a decision."
+            exit 0
+          fi
+          branch="andycraft/source-review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git add -- "$report" "$index"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Record official source observations for review' -- "$report" "$index"
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' \
+            push origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --head "$branch" --base "$GITHUB_REF_NAME" \
+            --title "Review official rule sources" \
+            --body "Review .andycraft/registry/review.md against the original pages. This proposal changes observations only. See docs/REGISTRY_SOURCES.md for the approval and release process."

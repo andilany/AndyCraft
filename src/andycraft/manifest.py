@@ -7,10 +7,11 @@ from tomlkit import TOMLDocument
 from tomlkit.exceptions import TOMLKitError
 
 from andycraft.errors import ConfigurationError
-from andycraft.filesystem import read_project_input
+from andycraft.filesystem import input_digest, read_project_input
 from andycraft.ides import SUPPORTED_IDES, normalize_ides
-from andycraft.models import ContextMode, ProjectManifest
+from andycraft.models import ContextMode, ProjectManifest, SelectionMode
 from andycraft.precedence import MANIFEST_MODULES
+from andycraft.rules import RULE_ID, VERSION
 
 SECTIONS = (
     "language",
@@ -22,7 +23,14 @@ SECTIONS = (
     "ml",
     "infrastructure",
 )
-LIST_FIELDS = ("extra_profiles", "include_modules", "exclude_modules", "always_modules")
+LIST_FIELDS = (
+    "extra_profiles",
+    "include_modules",
+    "exclude_modules",
+    "always_modules",
+    "models",
+    "scopes",
+)
 
 
 def _names(field: str, value: object) -> list[str]:
@@ -63,9 +71,16 @@ def _as_frontend_dict(value: object) -> dict[str, bool | str]:
 
 def load_manifest(path: Path) -> ProjectManifest:
     try:
-        data = _document(read_project_input(path.parent, path)).unwrap()
+        raw = read_project_input(path.parent, path, normalize_newlines=False)
+        manifest = parse_manifest(raw.replace("\r\n", "\n").replace("\r", "\n"))
+        manifest.source_digest = input_digest(raw)
+        return manifest
     except (OSError, UnicodeError, RecursionError):
         raise ConfigurationError(f"Cannot read manifest {path} as UTF-8 TOML") from None
+
+
+def parse_manifest(text: str) -> ProjectManifest:
+    data = _document(text).unwrap()
 
     version = data.get("version", 1)
     if type(version) is not int or version != 1:
@@ -80,7 +95,15 @@ def load_manifest(path: Path) -> ProjectManifest:
     for section in SECTIONS:
         table = data.get(section)
         if isinstance(table, dict):
-            for key in ("context_mode", "max_context_bytes", "always_modules"):
+            for key in (
+                "context_mode",
+                "max_context_bytes",
+                "max_context_tokens",
+                "selection_mode",
+                "progress_seconds",
+                "pins",
+                *LIST_FIELDS,
+            ):
                 if key in table:
                     raise ConfigurationError(f"Place `{key}` before the first TOML section")
     try:
@@ -90,6 +113,22 @@ def load_manifest(path: Path) -> ProjectManifest:
     budget = data.get("max_context_bytes")
     if budget is not None and (type(budget) is not int or budget < 1):
         raise ConfigurationError("Manifest `max_context_bytes` must be a positive integer")
+    tokens = data.get("max_context_tokens")
+    if tokens is not None and (type(tokens) is not int or tokens < 1):
+        raise ConfigurationError("Manifest `max_context_tokens` must be a positive integer")
+    interval = data.get("progress_seconds", 60)
+    if type(interval) is not int or interval < 1:
+        raise ConfigurationError("Manifest `progress_seconds` must be a positive integer")
+    try:
+        selection = SelectionMode(data.get("selection_mode", "balanced"))
+    except (ValueError, TypeError):
+        raise ConfigurationError("Invalid selection_mode") from None
+    pins = data.get("pins", {})
+    if not isinstance(pins, dict) or not all(
+        RULE_ID.fullmatch(key) and isinstance(value, str) and VERSION.fullmatch(value)
+        for key, value in pins.items()
+    ):
+        raise ConfigurationError("Use quoted rule IDs and versions in [pins]")
 
     ides = None
     if "ides" in data:
@@ -121,6 +160,12 @@ def load_manifest(path: Path) -> ProjectManifest:
         context_mode=mode,
         always_modules=_names("always_modules", data.get("always_modules", [])),
         max_context_bytes=budget,
+        max_context_tokens=tokens,
+        progress_seconds=interval,
+        models=_names("models", data.get("models", [])),
+        scopes=_names("scopes", data.get("scopes", [])),
+        selection_mode=selection,
+        pins=pins,
     )
 
 
@@ -140,6 +185,16 @@ def render_manifest(manifest: ProjectManifest, existing: str | None = None) -> s
     document["version"] = manifest.version
     document["profile"] = manifest.profile
     document["rules_version"] = manifest.rules_version
+    if manifest.selection_mode != SelectionMode.BALANCED or "selection_mode" in document:
+        document["selection_mode"] = manifest.selection_mode.value
+    if manifest.progress_seconds != 60 or "progress_seconds" in document:
+        document["progress_seconds"] = manifest.progress_seconds
+    if manifest.max_context_tokens is not None:
+        document["max_context_tokens"] = manifest.max_context_tokens
+    elif "max_context_tokens" in document:
+        del document["max_context_tokens"]
+    if document.get("pins", {}) != manifest.pins:
+        document["pins"] = manifest.pins
     if manifest.context_mode != ContextMode.FULL or "context_mode" in document:
         document["context_mode"] = manifest.context_mode.value
     if manifest.max_context_bytes is not None:
@@ -167,4 +222,6 @@ def render_manifest(manifest: ProjectManifest, existing: str | None = None) -> s
             document[section] = table
         for key, value in values.items():
             table[key] = value
-    return tomlkit.dumps(document)
+    rendered = tomlkit.dumps(document)
+    parse_manifest(rendered)
+    return rendered

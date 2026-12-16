@@ -40,10 +40,22 @@ def main() -> None:
         expected = version("andycraft")
         if run("version").strip() != f"AndyCraft {expected}":
             raise SystemExit("Wheel metadata and CLI version differ")
+        if not json.loads(run("registry", "validate", "--json"))["valid"]:
+            raise SystemExit("Missing or corrupt bundled catalog")
         run("init", "--no-interactive", "--profile", "ai-app", "--ide", "opencode")
         if not (root / "AGENTS.md").is_file():
             raise SystemExit("Missing AGENTS.md")
         run("sync", "--check")
+        if json.loads(run("recover", "--dry-run", "--json"))["changed"]:
+            raise SystemExit("Completed initialization left an unfinished write")
+        run("rules", "enable", "quality.ruff")
+        run("rules", "pin", "quality.ruff", "1.0.0")
+        if "must use Ruff" not in run("context", "quality.ruff"):
+            raise SystemExit("Historical rule is missing in wheel")
+        run("rollback")
+        run("rules", "disable", "quality.ruff")
+        if json.loads(run("update", "--check", "--json"))["changed"]:
+            raise SystemExit("Wheel project update is not idempotent")
         if json.loads(run("explain", "--json"))["mode"] != "compact":
             raise SystemExit("New projects must start in compact mode")
         if not isinstance(json.loads(run("facts", "--json")), list):

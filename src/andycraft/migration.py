@@ -1,13 +1,13 @@
 """Explicit, local migration of an existing .ai-rules.toml project."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 
 from andycraft import __version__
 from andycraft.errors import ConfigurationError, SafetyError
-from andycraft.filesystem import WriteScope, apply_plan, read_project_input
+from andycraft.filesystem import WriteScope, apply_plan, input_digest, read_project_input
 from andycraft.ides import normalize_ides
 from andycraft.lifecycle import (
     merge_reconfigure_plans,
@@ -19,6 +19,7 @@ from andycraft.manifest import load_manifest
 from andycraft.models import PlannedDelete, PlannedWrite, SyncResult
 from andycraft.project import CURRENT, LEGACY, ProjectPaths
 from andycraft.sync import _render_all, _scope
+from andycraft.transactions import apply_project_plan
 
 
 def _original(root: Path, path: Path) -> str | None:
@@ -32,6 +33,8 @@ def _snapshot(source: ProjectPaths, target: ProjectPaths) -> dict[Path, str | No
     """Validate all paths before the cleanup and generation planners inspect them."""
     root = source.root
     candidates = set(_scope(source).allowed_exact | _scope(target).allowed_exact)
+    if source.zed.is_dir(follow_symlinks=False):
+        candidates.discard(source.zed)
     for paths in (source, target):
         for directory, pattern in native_rule_patterns(paths):
             parent = root
@@ -51,32 +54,6 @@ def _preserve_entry(write: PlannedWrite, original: str) -> PlannedWrite:
     else:
         content = remove_managed_block(original)
     return PlannedWrite(write.path, content, content != original)
-
-
-def _replace(scope: WriteScope, path: Path, expected: str | None, content: str | None) -> None:
-    if _original(scope.root, path) != expected:
-        raise SafetyError(f"File changed during migration, review before retrying: {path}")
-    if content is None:
-        apply_plan((), (PlannedDelete(path, True),), dry_run=False, scope=scope)
-    else:
-        apply_plan((PlannedWrite(path, content, True),), (), dry_run=False, scope=scope)
-
-
-def _apply(result: SyncResult, scope: WriteScope, before: Mapping[Path, str | None]) -> None:
-    completed: list[tuple[Path, str | None]] = []
-    changes: tuple[PlannedWrite | PlannedDelete, ...] = (*result.writes, *result.deletes)
-    try:
-        for item in changes:
-            if item.changed:
-                content = item.content if isinstance(item, PlannedWrite) else None
-                _replace(scope, item.path, before.get(item.path), content)
-                completed.append((item.path, content))
-    except BaseException:
-        # Never overwrite concurrent user edits. Stop if restoring an original fails,
-        # leaving the corresponding new copy available for manual recovery.
-        for path, content in reversed(completed):
-            _replace(scope, path, content, before.get(path))
-        raise
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -106,7 +83,15 @@ class MigrationPlan:
                 or current[path] != self._before[path]
             ):
                 raise SafetyError(f"File changed since migration preview: {path}. Preview again.")
-        _apply(self.result, self._scope, self._before)
+        writes = tuple(
+            replace(item, expected_digest=input_digest(self._before.get(item.path)))
+            for item in self.result.writes
+        )
+        deletes = tuple(
+            replace(item, expected_digest=input_digest(self._before.get(item.path)))
+            for item in self.result.deletes
+        )
+        apply_project_plan(writes, deletes, dry_run=False, scope=self._scope)
         return self.result
 
 
@@ -118,6 +103,8 @@ def prepare_migration(root: Path) -> MigrationPlan:
         raise ConfigurationError(f"Migration requires an existing {LEGACY.manifest}")
     target = ProjectPaths(root, target_layout=CURRENT)
     before = _snapshot(source, target)
+    if before.get(target.lock) is not None or before.get(target.undo) is not None:
+        raise ConfigurationError("Migration destination already contains AndyCraft state")
     manifest = load_manifest(source.manifest)
     manifest.rules_version = __version__
     old_writes, old_deletes, warnings = plan_project_cleanup(source, purge=True)
@@ -144,7 +131,7 @@ def prepare_migration(root: Path) -> MigrationPlan:
     else:
         warnings += (f"Missing {source.project_rules}, creating an onboarding template.",)
 
-    entries = {target.codex, target.claude, target.gemini, target.copilot}
+    entries = {target.codex, target.zed, target.claude, target.gemini, target.copilot}
     destinations: tuple[PlannedWrite | PlannedDelete, ...] = (*new_writes, *new_deletes)
     for item in destinations:
         if (

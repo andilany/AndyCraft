@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -32,6 +32,7 @@ jobs:
       - run: uv audit --locked
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
       - run: uv run --locked python scripts/check_release.py
+      - run: uv run --locked andycraft registry validate
       - run: uv run --locked ruff check src scripts/check_release.py scripts/smoke_wheel.py scripts/build_installer.py
       - run: uv run --locked mypy src/andycraft
       - run: uv run --locked bandit -q -r src
@@ -42,7 +43,7 @@ jobs:
         shell: bash
         run: uv run --isolated --no-project --with dist/*.whl python scripts/smoke_wheel.py
       - name: Test Bash installer and download Worker
-        if: matrix.python == '3.13'
+        if: matrix.python == '3.13' && matrix.os != 'macos-latest'
         shell: bash
         run: |
           uv export --locked --no-dev --no-emit-project --no-annotate --no-header > dist/runtime.txt

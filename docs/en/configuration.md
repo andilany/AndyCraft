@@ -53,7 +53,11 @@ Put these fields at the top level, before the first TOML table. The byte limit a
 - `context_mode = "full"` includes all selected modules in full. Omitting the field preserves `full`, including when [upgrading an existing project](../MIGRATION.md).
 - `max_context_bytes` is an optional positive integer. The same limit applies separately to each agent. Exceeding it produces a `context_over_budget` warning in `doctor`. AndyCraft leaves the text intact. To remove the limit, enter `0` in the **Byte budget** menu or remove the field from TOML.
 
+Additional fields include `selection_mode`, `max_context_tokens`, `models`, `scopes`, `progress_seconds` and `[pins]`. See the [registry quick start](../../README_EN.md#registry-and-updates).
+
 ## Profiles
+
+Use `extra_profiles` to combine `minimal`, `backend`, `frontend`, `fullstack`, `devops`, `ml-ai`, `security-sensitive` and `production`.
 
 `custom` is the minimal base used by the interactive wizard. It does not enable PostgreSQL, Redis, Docker, or Keycloak merely because a backend framework was selected.
 
@@ -65,15 +69,15 @@ The language-independent `ai-app` profile extends `custom` with rules for model 
 
 ## Adapter selection
 
-Nine agent keys are available. Non-interactive `init` without `--ide` uses the original five — `codex`, `claude`, `cursor`, `copilot`, and `gemini`. The same defaults apply to older manifests without `ides`.
+Eleven agent keys are available. Non-interactive `init` without `--ide` uses the original five — `codex`, `claude`, `cursor`, `copilot`, and `gemini`. The same defaults apply to older manifests without `ides`.
 
-You can also select `opencode`, `junie`, `antigravity`, and `devin`. They [share AGENTS.md](agents/shared.md) with Codex.
+You can also select `opencode`, `junie`, `antigravity`, `zed`, `cline`, and `devin`. They [share AGENTS.md](agents/shared.md) with Codex.
 
 `andycraft init --ide cursor --ide claude` saves only the selected agents. `andycraft sync` uses the saved list. `andycraft sync --ide gemini` overrides the selection for one run only. An empty list (`ides = []`) is invalid.
 
 ## Project files
 
-Keep `.andycraft.toml` and `.andycraft/project.md` as regular files inside the project. Symlinks and NTFS junctions are rejected. Keep secrets out of the instructions because Cursor and Copilot receive copies of the project text. In `compact` mode, agents sharing `AGENTS.md` also get a copy in that file. All destinations are checked before writing. File replacements are atomic individually. A system error can leave a partially applied plan.
+Keep `.andycraft.toml` and `.andycraft/project.md` as regular files inside the project. Symlinks and NTFS junctions are rejected. Keep secrets out of the instructions because Cursor and Copilot receive copies of the project text. In `compact` mode, agents sharing `AGENTS.md` also get a copy in that file. All destinations are checked before writing. File replacements are atomic individually. On error the CLI attempts to restore changed files in reverse order. A process crash or concurrent edit may still require manual recovery.
 
 - `.andycraft/generated.md` — the assembled rules
 - `.andycraft/project.md` — project instructions maintained by your team

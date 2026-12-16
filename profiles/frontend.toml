@@ -1,0 +1,4 @@
+name = "frontend"
+description = "Client-side contracts without assuming a framework or build system."
+extends = ["custom"]
+modules = ["frontend.api-client", "frontend.accessibility"]

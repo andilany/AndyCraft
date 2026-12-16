@@ -97,6 +97,7 @@ def test_project_agent_uses_shared_agents_md(tmp_path: Path, ide: str) -> None:
     assert load_manifest(root / ".andycraft.toml").ides == [ide]
     assert {write.path for write in result.writes} == {
         root / ".andycraft.toml",
+        root / ".andycraft" / "rules.lock.json",
         root / ".andycraft" / "generated.md",
         root / ".andycraft" / "project.md",
         agents,

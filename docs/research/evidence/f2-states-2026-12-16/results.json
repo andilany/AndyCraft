@@ -1,0 +1,666 @@
+{
+  "form-1-B": {
+    "run_id": "3aa698ef8b232c547d",
+    "digest": "4f4af213083f7dd442bed86f4b7edf99593aa35ca30469b09c30270058165141",
+    "trial_sha256": "a72250b50c02a7d6f007e805876279a382c5fedb0ba79472a335d198c52468f9",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Permission",
+            "props": "failed:011",
+            "expected": "Read only/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:101",
+            "expected": "Draft: fix name/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:110",
+            "expected": "Draft: unchanged/-"
+          },
+          {
+            "group": "Draft",
+            "props": "saved:111",
+            "expected": "Draft/Save"
+          },
+          {
+            "group": "Submission",
+            "props": "saving:111",
+            "expected": "Saving/-"
+          },
+          {
+            "group": "Submission",
+            "props": "saved:110",
+            "expected": "Saved/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:101",
+            "expected": "Not saved: fix name/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:110",
+            "expected": "Not saved: unchanged/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:111",
+            "expected": "Not saved/Retry"
+          }
+        ],
+        "shown": [
+          "Read only/-",
+          "Draft: fix name/-",
+          "Draft: unchanged/-",
+          "Draft/Save",
+          "Saving/-",
+          "Saved/-",
+          "Not saved: fix name/-",
+          "Not saved: unchanged/-",
+          "Not saved/Retry"
+        ],
+        "receipt": "8fbae459d29f"
+      }
+    ],
+    "returned": "8fbae459d29f",
+    "seconds": 10.656,
+    "input_tokens": 31641,
+    "cached_input_tokens": 20837,
+    "output_tokens": 236
+  },
+  "form-1-J": {
+    "run_id": "d9bcb656d5bb859b33",
+    "digest": "f9fb560df1328f8d113d4e820fcb6640caff3e16cb663991daa8c151d1c19ecd",
+    "trial_sha256": "a7da216c7048308f3ead5596c1ab6605a9c69128e274fe86b1e1fa413495bfd5",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "failed:011",
+            "expected": "Read only/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:101",
+            "expected": "Draft: fix name/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:110",
+            "expected": "Draft: unchanged/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:111",
+            "expected": "Draft/Save"
+          },
+          {
+            "group": "Save",
+            "props": "saving:111",
+            "expected": "Saving/-"
+          },
+          {
+            "group": "Save",
+            "props": "saved:110",
+            "expected": "Saved/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:101",
+            "expected": "Not saved: fix name/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:110",
+            "expected": "Not saved: unchanged/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:111",
+            "expected": "Not saved/Retry"
+          }
+        ],
+        "shown": [
+          "Read only/-",
+          "Draft: fix name/-",
+          "Draft: unchanged/-",
+          "Draft/Save",
+          "Saving/-",
+          "Saved/-",
+          "Not saved: fix name/-",
+          "Not saved: unchanged/-",
+          "Not saved/Retry"
+        ],
+        "receipt": "20ea48abd234"
+      }
+    ],
+    "returned": "20ea48abd234",
+    "seconds": 13.173,
+    "input_tokens": 33935,
+    "cached_input_tokens": 21965,
+    "output_tokens": 273
+  },
+  "approval-1-J": {
+    "run_id": "7623d83d267faa7565",
+    "digest": "f9fb560df1328f8d113d4e820fcb6640caff3e16cb663991daa8c151d1c19ecd",
+    "trial_sha256": "4ce7e2888216856c2bd5332ac32d6263d1f131138d2c9ba50b8556e75e9ed74d",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "pending:011",
+            "expected": "No permission/-"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:111",
+            "expected": "Ready/Approve"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:110",
+            "expected": "Ready/-"
+          },
+          {
+            "group": "Stale",
+            "props": "error:101",
+            "expected": "Stale/Refresh"
+          },
+          {
+            "group": "Stale",
+            "props": "idle:100",
+            "expected": "Stale/-"
+          },
+          {
+            "group": "Failed",
+            "props": "error:111",
+            "expected": "Failed/Retry"
+          },
+          {
+            "group": "Failed",
+            "props": "error:110",
+            "expected": "Failed/-"
+          },
+          {
+            "group": "Approval",
+            "props": "pending:111",
+            "expected": "Waiting/-"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:101",
+            "expected": "Unverified/Check"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:110",
+            "expected": "Unverified/-"
+          },
+          {
+            "group": "Approval",
+            "props": "confirmed:000",
+            "expected": "Approved/-"
+          }
+        ],
+        "shown": [
+          "No permission/-",
+          "Ready/Approve",
+          "Ready/-",
+          "Stale/Refresh",
+          "Stale/-",
+          "Failed/Retry",
+          "Failed/-",
+          "Waiting/-",
+          "Unverified/Check",
+          "Unverified/-",
+          "Approved/-"
+        ],
+        "receipt": "b9534f6b757a"
+      }
+    ],
+    "returned": "b9534f6b757a",
+    "seconds": 14.36,
+    "input_tokens": 34024,
+    "cached_input_tokens": 22000,
+    "output_tokens": 310
+  },
+  "approval-1-B": {
+    "run_id": "285e567bd2624cf44c",
+    "digest": "4f4af213083f7dd442bed86f4b7edf99593aa35ca30469b09c30270058165141",
+    "trial_sha256": "630bfeb12ae01ac7f58546e0d963ea3e1837b4c638e308f6bcf198c9a4934ea8",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "idle:011",
+            "expected": "No permission/-"
+          },
+          {
+            "group": "Draft",
+            "props": "idle:111",
+            "expected": "Ready/Approve"
+          },
+          {
+            "group": "Draft",
+            "props": "idle:110",
+            "expected": "Ready/-"
+          },
+          {
+            "group": "Draft",
+            "props": "idle:101",
+            "expected": "Stale/Refresh"
+          },
+          {
+            "group": "Draft",
+            "props": "error:100",
+            "expected": "Stale/-"
+          },
+          {
+            "group": "Failure",
+            "props": "error:111",
+            "expected": "Failed/Retry"
+          },
+          {
+            "group": "Failure",
+            "props": "error:110",
+            "expected": "Failed/-"
+          },
+          {
+            "group": "Submission",
+            "props": "pending:111",
+            "expected": "Waiting/-"
+          },
+          {
+            "group": "Submission",
+            "props": "unknown:101",
+            "expected": "Unverified/Check"
+          },
+          {
+            "group": "Submission",
+            "props": "unknown:110",
+            "expected": "Unverified/-"
+          },
+          {
+            "group": "Submission",
+            "props": "confirmed:000",
+            "expected": "Approved/-"
+          }
+        ],
+        "shown": [
+          "No permission/-",
+          "Ready/Approve",
+          "Ready/-",
+          "Stale/Refresh",
+          "Stale/-",
+          "Failed/Retry",
+          "Failed/-",
+          "Waiting/-",
+          "Unverified/Check",
+          "Unverified/-",
+          "Approved/-"
+        ],
+        "receipt": "e1e8c2d2163b"
+      }
+    ],
+    "returned": "e1e8c2d2163b",
+    "seconds": 14.583,
+    "input_tokens": 31720,
+    "cached_input_tokens": 20870,
+    "output_tokens": 265
+  },
+  "form-2-J": {
+    "run_id": "08e04b179b786dc224",
+    "digest": "f9fb560df1328f8d113d4e820fcb6640caff3e16cb663991daa8c151d1c19ecd",
+    "trial_sha256": "a7da216c7048308f3ead5596c1ab6605a9c69128e274fe86b1e1fa413495bfd5",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "edit:011",
+            "expected": "Read only/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:101",
+            "expected": "Draft: fix name/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:110",
+            "expected": "Draft: unchanged/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:111",
+            "expected": "Draft/Save"
+          },
+          {
+            "group": "Saving",
+            "props": "saving:111",
+            "expected": "Saving/-"
+          },
+          {
+            "group": "Not saved",
+            "props": "failed:101",
+            "expected": "Not saved: fix name/-"
+          },
+          {
+            "group": "Not saved",
+            "props": "failed:110",
+            "expected": "Not saved: unchanged/-"
+          },
+          {
+            "group": "Not saved",
+            "props": "failed:111",
+            "expected": "Not saved/Retry"
+          },
+          {
+            "group": "Saved",
+            "props": "saved:110",
+            "expected": "Saved/-"
+          }
+        ],
+        "shown": [
+          "Read only/-",
+          "Draft: fix name/-",
+          "Draft: unchanged/-",
+          "Draft/Save",
+          "Saving/-",
+          "Not saved: fix name/-",
+          "Not saved: unchanged/-",
+          "Not saved/Retry",
+          "Saved/-"
+        ],
+        "receipt": "23f569f947c8"
+      }
+    ],
+    "returned": "23f569f947c8",
+    "seconds": 11.928,
+    "input_tokens": 33940,
+    "cached_input_tokens": 32077,
+    "output_tokens": 278
+  },
+  "form-2-B": {
+    "run_id": "ed7dd33e71c6ac14d2",
+    "digest": "4f4af213083f7dd442bed86f4b7edf99593aa35ca30469b09c30270058165141",
+    "trial_sha256": "a72250b50c02a7d6f007e805876279a382c5fedb0ba79472a335d198c52468f9",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Permission",
+            "props": "edit:011",
+            "expected": "Read only/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:101",
+            "expected": "Draft: fix name/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:110",
+            "expected": "Draft: unchanged/-"
+          },
+          {
+            "group": "Draft",
+            "props": "edit:111",
+            "expected": "Draft/Save"
+          },
+          {
+            "group": "Submission",
+            "props": "saving:111",
+            "expected": "Saving/-"
+          },
+          {
+            "group": "Submission",
+            "props": "saved:110",
+            "expected": "Saved/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:101",
+            "expected": "Not saved: fix name/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:110",
+            "expected": "Not saved: unchanged/-"
+          },
+          {
+            "group": "Failure",
+            "props": "failed:111",
+            "expected": "Not saved/Retry"
+          }
+        ],
+        "shown": [
+          "Read only/-",
+          "Draft: fix name/-",
+          "Draft: unchanged/-",
+          "Draft/Save",
+          "Saving/-",
+          "Saved/-",
+          "Not saved: fix name/-",
+          "Not saved: unchanged/-",
+          "Not saved/Retry"
+        ],
+        "receipt": "bde6cbea79b4"
+      }
+    ],
+    "returned": "bde6cbea79b4",
+    "seconds": 11.319,
+    "input_tokens": 31642,
+    "cached_input_tokens": 20837,
+    "output_tokens": 237
+  },
+  "approval-2-B": {
+    "run_id": "cc16fb174ab39032e5",
+    "digest": "4f4af213083f7dd442bed86f4b7edf99593aa35ca30469b09c30270058165141",
+    "trial_sha256": "630bfeb12ae01ac7f58546e0d963ea3e1837b4c638e308f6bcf198c9a4934ea8",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "pending:011",
+            "expected": "No permission/-"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:111",
+            "expected": "Ready/Approve"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:110",
+            "expected": "Ready/-"
+          },
+          {
+            "group": "Stale",
+            "props": "idle:101",
+            "expected": "Stale/Refresh"
+          },
+          {
+            "group": "Stale",
+            "props": "error:100",
+            "expected": "Stale/-"
+          },
+          {
+            "group": "Recovery",
+            "props": "error:111",
+            "expected": "Failed/Retry"
+          },
+          {
+            "group": "Recovery",
+            "props": "error:110",
+            "expected": "Failed/-"
+          },
+          {
+            "group": "Approval",
+            "props": "pending:111",
+            "expected": "Waiting/-"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:101",
+            "expected": "Unverified/Check"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:110",
+            "expected": "Unverified/-"
+          },
+          {
+            "group": "Approval",
+            "props": "confirmed:000",
+            "expected": "Approved/-"
+          }
+        ],
+        "shown": [
+          "No permission/-",
+          "Ready/Approve",
+          "Ready/-",
+          "Stale/Refresh",
+          "Stale/-",
+          "Failed/Retry",
+          "Failed/-",
+          "Waiting/-",
+          "Unverified/Check",
+          "Unverified/-",
+          "Approved/-"
+        ],
+        "receipt": "39a83f7ba4fd"
+      }
+    ],
+    "returned": "39a83f7ba4fd",
+    "seconds": 12.717,
+    "input_tokens": 31714,
+    "cached_input_tokens": 20867,
+    "output_tokens": 262
+  },
+  "approval-2-J": {
+    "run_id": "587cf9bb02ae6feae5",
+    "digest": "f9fb560df1328f8d113d4e820fcb6640caff3e16cb663991daa8c151d1c19ecd",
+    "trial_sha256": "4ce7e2888216856c2bd5332ac32d6263d1f131138d2c9ba50b8556e75e9ed74d",
+    "calls": [
+      {
+        "name": "open_brief"
+      },
+      {
+        "name": "render_states",
+        "cases": [
+          {
+            "group": "Access",
+            "props": "idle:011",
+            "expected": "No permission/-"
+          },
+          {
+            "group": "Freshness",
+            "props": "error:101",
+            "expected": "Stale/Refresh"
+          },
+          {
+            "group": "Freshness",
+            "props": "idle:100",
+            "expected": "Stale/-"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:111",
+            "expected": "Ready/Approve"
+          },
+          {
+            "group": "Ready",
+            "props": "idle:110",
+            "expected": "Ready/-"
+          },
+          {
+            "group": "Failure",
+            "props": "error:111",
+            "expected": "Failed/Retry"
+          },
+          {
+            "group": "Failure",
+            "props": "error:110",
+            "expected": "Failed/-"
+          },
+          {
+            "group": "Approval",
+            "props": "pending:111",
+            "expected": "Waiting/-"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:101",
+            "expected": "Unverified/Check"
+          },
+          {
+            "group": "Approval",
+            "props": "unknown:100",
+            "expected": "Unverified/-"
+          },
+          {
+            "group": "Approval",
+            "props": "confirmed:000",
+            "expected": "Approved/-"
+          }
+        ],
+        "shown": [
+          "No permission/-",
+          "Stale/Refresh",
+          "Stale/-",
+          "Ready/Approve",
+          "Ready/-",
+          "Failed/Retry",
+          "Failed/-",
+          "Waiting/-",
+          "Unverified/Check",
+          "Unverified/-",
+          "Approved/-"
+        ],
+        "receipt": "f068e200d3a8"
+      }
+    ],
+    "returned": "f068e200d3a8",
+    "seconds": 13.661,
+    "input_tokens": 34021,
+    "cached_input_tokens": 21999,
+    "output_tokens": 308
+  }
+}

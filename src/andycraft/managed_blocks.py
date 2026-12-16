@@ -66,6 +66,13 @@ def upsert_managed_block(existing: str, generated: str) -> str:
     return existing[:start] + block + existing[end_after:]
 
 
+def managed_block(existing: str) -> str | None:
+    span = _block_span(existing)
+    if span is None:
+        return None
+    return existing[span[0]:span[1]]
+
+
 def remove_managed_block(existing: str) -> str:
     span = _block_span(existing)
     if span is None:

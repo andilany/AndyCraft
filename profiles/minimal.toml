@@ -1,0 +1,7 @@
+name = "minimal"
+description = "Core authorization, verification, security and quality gates."
+extends = []
+modules = [
+  "core.agent-behavior", "core.external-actions", "core.verification",
+  "security.baseline", "security.secrets", "quality.anti-cheating",
+]

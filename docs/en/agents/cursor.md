@@ -19,6 +19,8 @@ Every `.mdc` starts with YAML frontmatter containing `alwaysApply: true`. The ow
 
 `andycraft-999-project.mdc` contains a copy of `.andycraft/project.md`. Edit the source and run `andycraft sync` after each change.
 
+When AndyCraft also generates the [shared file](shared.md) in `compact` mode, it writes a single `andycraft-000-core.mdc` pointing to `AGENTS.md`. Check that your client can access it.
+
 ## Global bootstrap
 
 AndyCraft configures Cursor rules at the project level only.

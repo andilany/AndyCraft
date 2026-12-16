@@ -46,18 +46,7 @@ def _section(root: Path, filename: str, section: str) -> dict[str, object]:
 
 def discover_facts(root: Path) -> tuple[Fact, ...]:
     """Report only known names and evidence, never script bodies or arbitrary config values."""
-    facts = [
-        Fact(d.key, d.confidence.value, d.evidence)
-        for d in detect_project(root)
-        if d.key != "python"
-    ]
-    python_inputs = tuple(
-        name
-        for name in ("pyproject.toml", "requirements.txt")
-        if (root / name).is_file(follow_symlinks=False)
-    )
-    if python_inputs:
-        facts.append(Fact("python", "detected", python_inputs))
+    facts = [Fact(d.key, d.confidence.value, d.evidence) for d in detect_project(root)]
     tools = _section(root, "pyproject.toml", "tool")
     for tool in ("ruff", "pytest", "mypy", "pyright", "bandit", "black", "isort", "coverage"):
         if isinstance(tools.get(tool), dict):

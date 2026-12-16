@@ -5,17 +5,17 @@ import os
 from collections.abc import Callable
 from dataclasses import asdict
 from enum import StrEnum
-from functools import partial, wraps
+from functools import partial
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from andycraft import __version__, menus, terminal
+from andycraft import __version__, menus, terminal, updates
 from andycraft.bootstrap import BootstrapResult
 from andycraft.bootstrap import bootstrap as bootstrap_global
 from andycraft.catalog import catalog_entries
-from andycraft.detection import detect_project, render_detection_report
+from andycraft.detection import build_project_profile, detect_project, render_detection_report
 from andycraft.doctor import doctor_project
 from andycraft.errors import AndyCraftError, ConfigurationError, SafetyError
 from andycraft.explain import explain_project, selected_context
@@ -25,15 +25,22 @@ from andycraft.ides import normalize_ides
 from andycraft.lifecycle import configure_project, detected_manifest, uninstall_project
 from andycraft.manifest import load_manifest
 from andycraft.migration import prepare_migration
-from andycraft.models import ContextMode, DoctorFinding, ProjectManifest, SyncResult
+from andycraft.models import ContextMode, DoctorFinding, ProjectManifest, SelectionMode, SyncResult
 from andycraft.profiles import load_profiles
 from andycraft.project import CURRENT, LEGACY, ProjectPaths, find_project_root
 from andycraft.project_instructions import project_onboarding_prompt
+from andycraft.registry_cli import handle_errors, registry_app, rules_app
 from andycraft.sync import add_selection, init_project, sync_project
 from andycraft.terminal import interactive_terminal, select, tr
 from andycraft.wizard import render_selection_summary, run_wizard
 
 app = typer.Typer(name="andycraft", invoke_without_command=True)
+app.add_typer(registry_app, name="registry")
+app.add_typer(rules_app, name="rules")
+app.command()(updates.update)
+app.command()(updates.diff)
+app.command()(updates.rollback)
+app.command()(updates.recover)
 IdeOption = Annotated[list[str] | None, typer.Option("--ide", help="Agent ID. Repeat to combine.")]
 InteractiveOption = Annotated[
     bool | None, typer.Option("--interactive/--no-interactive", help="Use the setup wizard.")
@@ -88,18 +95,6 @@ def main(
         else:
             typer.echo(ctx.get_help())
             _legacy_hint(find_project_root(Path.cwd()))
-
-
-def _handle_errors[**P](action: Callable[P, None]) -> Callable[P, None]:
-    @wraps(action)
-    def wrapped(*args: P.args, **kwargs: P.kwargs) -> None:
-        try:
-            action(*args, **kwargs)
-        except (AndyCraftError, OSError, UnicodeError) as exc:
-            typer.echo(f"Error: {exc}", err=True)
-            raise typer.Exit(code=1) from exc
-
-    return wrapped
 
 
 def _print_result(result: SyncResult | BootstrapResult) -> None:
@@ -204,12 +199,14 @@ def _review_changes(
         return False
     if not _confirm(tr("Применить изменения?", "Apply these changes?"), yes=yes):
         return False
+    if action(True) != preview:
+        raise SafetyError("Files changed since preview. Review the new plan before applying.")
     _print_applied(action(False))
     return True
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def migrate(dry_run: DryRun = False, yes: Yes = False) -> None:
     """Review and move a legacy .ai-rules.toml project to AndyCraft."""
     root = find_project_root(Path.cwd())
@@ -236,7 +233,7 @@ def version() -> None:
 
 
 @app.command("init")
-@_handle_errors
+@handle_errors
 def init_command(
     profile: str | None = None,
     ide: IdeOption = None,
@@ -244,8 +241,15 @@ def init_command(
     yes: Yes = False,
     dry_run: DryRun = False,
     context: Annotated[
-        ContextMode, typer.Option(help="Deliver specialist guidance on demand or in full.")
-    ] = ContextMode.COMPACT,
+        ContextMode | None, typer.Option(help="Deliver specialist guidance on demand or in full.")
+    ] = None,
+    model: Annotated[list[str] | None, typer.Option(help="Model ID. Repeat to combine.")] = None,
+    scope: Annotated[list[str] | None, typer.Option(help="Applicable rule scope.")] = None,
+    extra_profile: Annotated[list[str] | None, typer.Option(help="Additional profile.")] = None,
+    mode: SelectionMode = SelectionMode.BALANCED,
+    max_context_tokens: Annotated[int | None, typer.Option(min=1)] = None,
+    progress_seconds: Annotated[int, typer.Option(min=1)] = 60,
+    json_output: JsonOutput = False,
 ) -> None:
     """Set up project context in the current folder."""
     root = Path.cwd().resolve()
@@ -258,13 +262,35 @@ def init_command(
                     "Found .ai-rules.toml. Run andycraft migrate to upgrade.",
                 )
             )
-        raise ConfigurationError("Project is already initialized. Run `andycraft reconfigure`.")
+        if (
+            interactive
+            or not paths.lock.is_file()
+            or (context is not None and load_manifest(paths.manifest).context_mode != context)
+        ):
+            raise ConfigurationError(
+                "Existing manifest. Preview `andycraft sync --dry-run` "
+                "or use `andycraft reconfigure`."
+            )
+        interactive = False
+    context = context or ContextMode.COMPACT
     had_project_rules = paths.project_rules.exists()
     if interactive is None:
-        interactive = profile is None and not ide and interactive_terminal()
+        interactive = (
+            profile is None and not ide and not json_output and not yes and interactive_terminal()
+        )
     if interactive:
+        if json_output:
+            raise ConfigurationError("Choose --json or --interactive.")
         manifest = _wizard_manifest(root, profile, ide)
         manifest.context_mode = context
+        manifest.models = model or []
+        manifest.scopes = scope or []
+        manifest.extra_profiles = list(
+            dict.fromkeys((*manifest.extra_profiles, *(extra_profile or [])))
+        )
+        manifest.selection_mode = mode
+        manifest.max_context_tokens = max_context_tokens
+        manifest.progress_seconds = progress_seconds
         typer.echo(tr("  Режим", "  Context:") + f" {context}")
         _review_changes(
             root,
@@ -275,21 +301,29 @@ def init_command(
             yes=yes,
         )
     else:
-        _print_result(
-            init_project(
-                root,
-                profile=profile,
-                dry_run=dry_run,
-                ides=tuple(ide) if ide else None,
-                context_mode=context,
-            )
+        result = init_project(
+            root,
+            profile=profile,
+            dry_run=dry_run,
+            ides=tuple(ide) if ide else None,
+            context_mode=context,
+            models=tuple(model or ()),
+            scopes=tuple(scope or ()),
+            extra_profiles=tuple(extra_profile or ()),
+            selection_mode=mode,
+            max_context_tokens=max_context_tokens,
+            progress_seconds=progress_seconds,
         )
+        if json_output:
+            typer.echo(json.dumps(updates.result_data(result, root)))
+            return
+        _print_result(result)
     if not dry_run and not had_project_rules and paths.project_rules.exists():
         _print_project_onboarding(paths)
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def reconfigure(
     profile: str | None = None,
     ide: IdeOption = None,
@@ -341,6 +375,12 @@ def reconfigure(
     manifest.context_mode = context or previous.context_mode
     manifest.max_context_bytes = previous.max_context_bytes
     manifest.always_modules = previous.always_modules
+    manifest.models = previous.models
+    manifest.scopes = previous.scopes
+    manifest.pins = previous.pins
+    manifest.progress_seconds = previous.progress_seconds
+    manifest.selection_mode = previous.selection_mode
+    manifest.max_context_tokens = previous.max_context_tokens
     typer.echo(tr("  Режим", "  Context:") + f" {manifest.context_mode}")
     _review_changes(
         root,
@@ -353,7 +393,7 @@ def reconfigure(
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def uninstall(
     purge: Annotated[bool, typer.Option(help="Also delete user-owned project.md.")] = False,
     yes: Yes = False,
@@ -391,17 +431,23 @@ def uninstall(
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def sync(
     ide: IdeOption = None,
     dry_run: DryRun = False,
     check: Annotated[bool, typer.Option("--check", help="Fail on drift without writing.")] = False,
+    json_output: JsonOutput = False,
 ) -> None:
     """Refresh generated rules. An agent override applies only to this run."""
     root = find_project_root(Path.cwd())
-    if not check:
+    if not check and not json_output:
         _legacy_hint(root)
     result = sync_project(root, dry_run=dry_run or check, ides=tuple(ide) if ide else None)
+    if json_output:
+        typer.echo(json.dumps(updates.result_data(result, root)))
+        if check and (result.changed or result.warnings):
+            raise typer.Exit(1)
+        return
     if check:
         if _print_preview(result, root):
             raise typer.Exit(code=1)
@@ -411,7 +457,7 @@ def sync(
 
 
 @app.command("add")
-@_handle_errors
+@handle_errors
 def add_command(selection: str, dry_run: DryRun = False) -> None:
     """Add a profile or rule by its catalog ID."""
     root = find_project_root(Path.cwd())
@@ -419,15 +465,25 @@ def add_command(selection: str, dry_run: DryRun = False) -> None:
 
 
 @app.command()
-@_handle_errors
-def detect() -> None:
+@handle_errors
+def detect(json_output: JsonOutput = False) -> None:
     """Inspect the stack and suggest profiles."""
     root = find_project_root(Path.cwd())
+    if json_output:
+        paths = ProjectPaths(root)
+        manifest = load_manifest(paths.manifest) if paths.manifest.is_file() else None
+        profile = build_project_profile(
+            root,
+            harnesses=normalize_ides(manifest.ides, default_all=True) if manifest else (),
+            models=manifest.models if manifest else (),
+        )
+        typer.echo(json.dumps(asdict(profile)))
+        return
     typer.echo(render_detection_report(root), nl=False)
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def facts(
     source: Annotated[str | None, typer.Option(help="Create a project.md source marker.")] = None,
     json_output: JsonOutput = False,
@@ -454,7 +510,7 @@ def facts(
 
 
 @app.command("context")
-@_handle_errors
+@handle_errors
 def context_command(
     module: Annotated[str, typer.Argument(help="Exact selected module ID.")] = "",
 ) -> None:
@@ -463,24 +519,35 @@ def context_command(
 
 
 @app.command()
-@_handle_errors
-def explain(json_output: JsonOutput = False) -> None:
+@handle_errors
+def explain(
+    json_output: JsonOutput = False,
+    compare_instructions: Annotated[
+        Path | None, typer.Option(help="Compare persistent bullets with one local UTF-8 file.")
+    ] = None,
+) -> None:
     """Show rule sources, delivery mode and per-agent context estimates."""
     root = find_project_root(Path.cwd())
-    typer.echo(explain_project(root, json_output=json_output), nl=False)
+    typer.echo(
+        explain_project(root, json_output=json_output, compare_instructions=compare_instructions),
+        nl=False,
+    )
 
 
 @app.command()
 def doctor(
     strict: Annotated[bool, typer.Option("--strict", help="Fail on warnings as well.")] = False,
     json_output: JsonOutput = False,
+    codex_skills: Annotated[
+        Path | None, typer.Option(help="Check a Codex skills/list JSON file for duplicate names.")
+    ] = None,
 ) -> None:
     """Check configuration, instructions and generated files without writing."""
     try:
         root = find_project_root(Path.cwd())
         if not json_output:
             _legacy_hint(root)
-        findings = doctor_project(root)
+        findings = doctor_project(root, codex_skills=codex_skills)
     except (AndyCraftError, OSError, UnicodeError) as exc:
         findings = (DoctorFinding("ERROR", "project_read_error", str(exc)),)
     if json_output:
@@ -493,7 +560,7 @@ def doctor(
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def bootstrap(ide: IdeOption = None, dry_run: DryRun = False) -> None:
     """Install the universal core in supported user-level agent files."""
     _print_result(_bootstrap_plan(ide, dry_run=dry_run))
@@ -512,7 +579,7 @@ def _bootstrap_plan(ide: list[str] | None, *, dry_run: bool) -> BootstrapResult:
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def catalog(
     query: Annotated[str, typer.Argument(help="Filter by ID or description.")] = "",
     json_output: JsonOutput = False,
@@ -617,7 +684,7 @@ def _menu_action(choice: str, paths: ProjectPaths) -> None:
     elif choice == "doctor":
         doctor()
     elif choice == "sync":
-        _review_changes(root, partial(sync_project, root))
+        _review_changes(root, partial(sync_project, root, restore_managed=True))
     elif choice == "catalog":
         _browse(root, initialized=paths.manifest.is_file())
     elif choice == "settings":
@@ -653,7 +720,7 @@ def _menu_action(choice: str, paths: ProjectPaths) -> None:
 
 
 @app.command()
-@_handle_errors
+@handle_errors
 def menu() -> None:
     """Open the interactive project menu."""
     offered = False

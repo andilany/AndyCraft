@@ -13,6 +13,8 @@ andycraft sync
 
 AndyCraft обновляет только свой блок и сохраняет остальной текст.
 
+Если в `compact` одновременно формируется [общий файл](shared.md), в `GEMINI.md` достаточно одного импорта `@./AGENTS.md`. Проверьте результат через `/memory show`.
+
 ## Global bootstrap
 
 ```bash

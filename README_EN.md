@@ -10,6 +10,8 @@ For example, a discount policy recorded in an architecture decision belongs in y
 
 ## Install
 
+**The registry is currently available from this checkout.** On Windows, Linux and macOS use [installation from source](#install-from-source). The hosted installer below follows published releases.
+
 Open your project root in Bash on Linux or Git Bash on Windows. Both x64 and ARM64 are supported. For WSL, follow the Linux instructions.
 
 ```bash
@@ -63,6 +65,27 @@ andycraft facts
 3. To track a decision, run `andycraft facts --source docs/adr/discounts.md` with the path to your own source. Paste the resulting comment on a separate line below the requirement. If the file changes, `doctor` will flag it for review.
 4. Run `andycraft sync` and inspect the diff. **Keep secrets out of instructions.** Even an ignored project file can be copied into tracked agent files.
 
+## Registry and updates
+
+Run `andycraft detect --json` to inspect local signals. Start with `andycraft diff` if you already have an AndyCraft manifest. For a new installation, combine profiles and repeat `--ide` to select clients.
+
+```bash
+andycraft registry validate
+andycraft init --profile backend --extra-profile production --ide codex --ide claude --ide zed --model gpt-6.3-astra
+andycraft rules search --tag astra
+andycraft rules info behavior.independent-judgment
+andycraft rules explain behavior.independent-judgment
+andycraft update --check --json
+andycraft diff
+andycraft update
+```
+
+The three Codex prompt excerpts are opt-in. Use `andycraft rules enable behavior.progress-updates --dry-run` to preview a rule, then omit `--dry-run` to apply it. Set `progress_seconds` in the manifest to adjust the interval. Use `rules disable ID`, `rules pin ID VERSION` and `rules unpin ID` to manage a selection. The optional `max_context_tokens` budget applies per client. Choose `--mode minimal|balanced|strict|custom` separately from delivery via `--context compact|full`.
+
+Keep `.andycraft/rules.lock.json` with the project. Exclude the local `.andycraft/rollback.json` backup from publication. Use `andycraft rollback --dry-run` to inspect the last update and `andycraft rollback` to restore it. Local managed edits block writes until reviewed. The registry works offline. Only `registry refresh` contacts approved official pages. See the [registry guide](docs/REGISTRY.md) and [monitoring workflow](docs/REGISTRY_SOURCES.md) in Russian.
+
+After an interrupted write, wait for other AndyCraft processes to exit. If `andycraft doctor` reports `interrupted_transaction`, run `andycraft recover --dry-run` and review the paths. Use `andycraft recover` to restore the previous files from your own local journal. Keep `.andycraft-transaction.json` private. Recovery stops if a file has been independently edited.
+
 ## Main commands
 
 | Task | Command |
@@ -87,7 +110,7 @@ Both commands are read-only. The first detects drift from the planned output. Th
 
 ## Agents and documentation
 
-[Codex](docs/en/agents/codex.md), OpenCode, JetBrains Junie, Google Antigravity and Devin CLI share [AGENTS.md](docs/en/agents/shared.md). [Claude Code](docs/en/agents/claude.md), [Cursor](docs/en/agents/cursor.md), [GitHub Copilot](docs/en/agents/copilot.md) and [Gemini CLI](docs/en/agents/gemini.md) have dedicated formats. Global `bootstrap` is optional.
+[Codex](docs/en/agents/codex.md), OpenCode, Cline, Zed, JetBrains Junie, Google Antigravity and Devin CLI share [AGENTS.md](docs/en/agents/shared.md). [Claude Code](docs/en/agents/claude.md), [Cursor](docs/en/agents/cursor.md), [GitHub Copilot](docs/en/agents/copilot.md) and [Gemini CLI](docs/en/agents/gemini.md) have dedicated formats. Global `bootstrap` is optional.
 
 - [Getting started](docs/en/getting-started.md) · [Project instructions](docs/en/project-instructions.md) · [CLI reference](docs/en/cli.md)
 - Product notes in Russian — [Vision](docs/PRODUCT_VISION.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)

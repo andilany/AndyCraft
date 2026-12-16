@@ -55,6 +55,7 @@ jobs:
 
       - name: Check production sources
         run: |
+          uv run --locked andycraft registry validate
           uv run --locked ruff check src scripts/check_release.py scripts/smoke_wheel.py
           uv run --locked mypy src/andycraft
           uv run --locked bandit -q -r src

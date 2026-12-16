@@ -2,7 +2,19 @@
 
 ## [Unreleased]
 
-- No unreleased changes yet.
+- Keep the topic menu and `andycraft context` consistent with installed rule versions and checksums. An unavailable revision no longer prevents browsing other topics.
+- Replay the F1 comparison offline with `scripts/evaluate.py routing-report`. Distinguish an explicit decision to skip a guide from a missing tool call.
+- Detect duplicate enabled skill names in a local Codex `skills/list` response for the current directory with `andycraft doctor --codex-skills PATH`.
+- Compare persistent rule bullets against an explicitly selected local file with `andycraft explain --compare-instructions PATH`. No instructions are removed or uploaded.
+- Report paired v3 changes by task and repeat, including strict regressions and token deltas on complete blocks.
+- Version and validate the bundled rule registry, index it locally, explain decisions and track sources separately from project installations.
+- Support combined profiles, model and scope filters, token budgets, Zed, Cline and selective Antigravity guidance. Share compact instructions across cooperating clients.
+- Detect managed edits with a project lock. Preview updates, pin bundled rule versions and restore the previous installation with `rollback`.
+- Guard project writes across processes and add `recover --dry-run` and `recover` for interrupted installations, updates, rollbacks, removals and migrations.
+- Report independent catalog digest checks in JSON and reject mismatched or reused evaluation trials.
+- Add an opt-in source review workflow and controlled A–D evaluation scenarios. No model performance claims accompany this change.
+- Preserve existing empty shared files, whitespace and missing final newlines during removal and rollback of newly managed entries.
+- Probe Codex instruction delivery without a model call. Add an optional evaluation protocol with separate holdout, security, semantic and infrastructure results.
 
 ## [0.4.0]
 
